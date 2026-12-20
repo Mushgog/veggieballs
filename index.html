@@ -7,86 +7,137 @@
 <meta name="description" content="Check food and drink ingredients for vegetarian and vegan suitability using barcode scanning, label photos and product databases.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Veggie Balls v18: veggie and vegan checker</title>
+<title>Veggie Balls v23: veggie and vegan checker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://world.openfoodfacts.org" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://search.openfoodfacts.org" crossorigin>
+<link rel="preconnect" href="https://prices.openfoodfacts.org" crossorigin>
+<link rel="preconnect" href="https://api.nal.usda.gov" crossorigin>
+<link rel="preconnect" href="https://api.ods.od.nih.gov" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
-  --spinach:#123d2a; --ink:#14261c; --paper:#f1f5e8; --card:#fff; --line:#dbe4cf; --muted:#56685b;
+  color-scheme:light dark;
+  --spinach:#123d2a; --ink:#14261c; --paper:#f2f6e9; --card:#fff; --line:#dde6d2; --muted:#56685b; --soft:#eaf0dc;
   --pea:#c8ea52; --carrot:#ffa033; --turnip:#7b4a9e; --tomato:#d6382f;
+  --brand:#123d2a; --brand-ink:#123d2a; --focus:#7b4a9e;
+  --glass:rgba(255,255,255,.88);
+  --shadow:0 1px 2px rgba(20,38,28,.06),0 14px 28px -18px rgba(20,38,28,.34);
+  --toast-bg:#14261c; --toast-fg:#fff;
   --display:'Bricolage Grotesque',ui-rounded,system-ui,sans-serif;
-  --body:ui-rounded,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --body:'Figtree',ui-rounded,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#e8f0e3; --paper:#0c1812; --card:#15251c; --line:#2a4136; --muted:#9db4a3; --soft:#1b2f23;
+    --brand:#2f7d56; --brand-ink:#c8ea52; --focus:#d3aef0;
+    --glass:rgba(21,37,28,.9);
+    --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 16px 30px -18px rgba(0,0,0,.8);
+    --toast-bg:#e8f0e3; --toast-fg:#0c1812;
+  }
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--paper)}
 body{font-family:var(--body);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button:disabled{opacity:.55;cursor:not-allowed}
-input,textarea{accent-color:var(--spinach)}
+input,textarea{accent-color:var(--brand)}
 @media(min-width:520px) and (orientation:portrait){.app{max-width:560px}.hero{padding-left:24px;padding-right:24px}.panel{padding-left:20px;padding-right:20px}.sheet{max-width:560px}}
-@media(prefers-contrast:more){:root{--line:#a8b69b;--muted:#35483a}.hint,.row small,.balls small{color:#35483a}}
+@media(prefers-contrast:more){:root{--line:#a8b69b;--muted:#35483a}}
+@media(prefers-contrast:more) and (prefers-color-scheme:dark){:root{--line:#5f7d6b;--muted:#c4d6c9}}
 button,input,textarea{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--turnip);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
 [hidden]{display:none!important}
-.app{max-width:460px;margin:0 auto;min-height:100dvh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.app{max-width:460px;margin:0 auto;min-height:100dvh;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 
 /* Hero */
-.hero{background:var(--spinach);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 20px 26px;border-radius:0 0 36px 36px}
+.hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 20px 30px;border-radius:0 0 40px 40px;
+  background:radial-gradient(90% 60% at 100% 0%,rgba(200,234,82,.17),transparent 62%),radial-gradient(70% 50% at 0% 100%,rgba(255,160,51,.10),transparent 62%),linear-gradient(170deg,#18523a 0%,#123d2a 52%,#0b2c1d 100%);
+  box-shadow:0 20px 36px -24px rgba(11,44,29,.8)}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.hero::before{width:230px;height:230px;right:-80px;top:96px;background:radial-gradient(circle at 34% 30%,rgba(243,255,196,.22),rgba(200,234,82,.07) 55%,transparent 70%)}
+.hero::after{width:130px;height:130px;left:-46px;bottom:26px;background:radial-gradient(circle at 34% 30%,rgba(243,255,196,.15),transparent 70%)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{font-size:27px;display:flex;align-items:center;gap:10px}
+.brand{font-size:28px;display:flex;align-items:center;gap:10px;letter-spacing:-.03em}
+.tagline{font-size:12.5px;font-weight:500;color:#cfe3d4;margin-top:3px}
 .peas{display:flex}
-.peas i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#efffb0,var(--pea) 45%,#7fae1f);margin-right:-4px}
+.peas i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#f6ffc4,var(--pea) 45%,#6f9f1a);margin-right:-5px;box-shadow:0 2px 4px rgba(0,0,0,.28)}
 .peas i:nth-child(2){transform:translateY(-6px)}
-.rules-btn{white-space:nowrap;color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;min-height:40px}
+.rules-btn{white-space:nowrap;color:#fff;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);border-radius:99px;padding:8px 15px;font-size:13px;font-weight:700;min-height:40px;transition:background .15s}
+.rules-btn:hover{background:rgba(255,255,255,.16)}
 
 /* Scan */
-.scan-idle{text-align:center;padding:26px 0 4px}
-.ball-btn{width:184px;height:184px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#f3ffc4 0,var(--pea) 38%,#86b522 100%);color:var(--spinach);font-family:var(--display);font-weight:800;font-size:25px;line-height:1.05;box-shadow:0 0 0 12px rgba(200,234,82,.13),0 0 0 26px rgba(200,234,82,.06),0 18px 30px rgba(0,0,0,.3);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .12s}
+.scan-idle{text-align:center;padding:30px 0 4px}
+.ball-btn{position:relative;width:188px;height:188px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#f6ffcd 0,var(--pea) 38%,#82b01f 100%);color:var(--spinach);font-family:var(--display);font-weight:800;font-size:26px;line-height:1.05;box-shadow:0 0 0 12px rgba(200,234,82,.13),0 0 0 26px rgba(200,234,82,.06),0 22px 34px rgba(0,0,0,.34),inset -10px -14px 24px rgba(60,100,0,.28);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .12s}
+.ball-btn::before{content:"";position:absolute;left:20%;top:11%;width:34%;height:20%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.7),rgba(255,255,255,0) 70%);transform:rotate(-24deg);pointer-events:none}
 .ball-btn:active{transform:scale(.94)}
 .ball-btn svg{width:52px;height:52px}
-.scan-idle p{margin-top:36px;color:#d5e6d8;font-size:14px}
-.cam{margin-top:18px;border-radius:24px;overflow:hidden;background:#000;position:relative;min-height:230px}
+@media(prefers-reduced-motion:no-preference){
+  .ball-btn::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(200,234,82,.5);animation:ring 2.8s ease-out infinite;pointer-events:none}
+  @keyframes ring{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.34);opacity:0}}
+}
+.scan-idle p{margin-top:40px;color:#d5e6d8;font-size:14px}
+.cam{margin-top:18px;border-radius:26px;overflow:hidden;background:#000;position:relative;min-height:230px;box-shadow:0 0 0 2px rgba(200,234,82,.35)}
 #reader video{display:block;width:100%!important;height:260px!important;object-fit:cover}
-#reader__dashboard{display:none!important}
-.cam button{position:absolute;top:10px;right:10px;z-index:5;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;padding:8px 16px;font-weight:700;font-size:13px}
-.entry{display:flex;gap:8px;margin-top:20px}
-.field{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);padding:13px 14px;font-size:16px;-webkit-appearance:none;appearance:none}
-.field::placeholder{color:#7d8d80}
-.btn{border-radius:16px;background:var(--spinach);color:#fff;font-weight:800;padding:13px 18px;min-height:48px;white-space:nowrap;transition:transform .1s}
+#reader__dashboard,#qr-shaded-region{display:none!important}
+.cam button{position:absolute;top:10px;right:10px;z-index:5;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;padding:8px 16px;font-weight:700;font-size:13px;backdrop-filter:blur(6px)}
+.reticle{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}
+.reticle i{position:relative;display:block;width:min(82%,280px);height:min(58%,160px);
+  background:
+    linear-gradient(var(--pea),var(--pea)) 0 0/30px 3px,linear-gradient(var(--pea),var(--pea)) 0 0/3px 30px,
+    linear-gradient(var(--pea),var(--pea)) 100% 0/30px 3px,linear-gradient(var(--pea),var(--pea)) 100% 0/3px 30px,
+    linear-gradient(var(--pea),var(--pea)) 0 100%/30px 3px,linear-gradient(var(--pea),var(--pea)) 0 100%/3px 30px,
+    linear-gradient(var(--pea),var(--pea)) 100% 100%/30px 3px,linear-gradient(var(--pea),var(--pea)) 100% 100%/3px 30px;
+  background-repeat:no-repeat;box-shadow:0 0 0 999px rgba(0,0,0,.34);border-radius:14px;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .reticle i::after{content:"";position:absolute;left:6%;right:6%;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--pea),transparent);box-shadow:0 0 12px var(--pea);animation:sweep 2.2s ease-in-out infinite alternate}
+  @keyframes sweep{to{top:calc(100% - 2px)}}
+}
+.entry{display:flex;gap:8px;margin-top:22px}
+.field{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:13px 14px;font-size:16px;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+.field:focus{outline:none;border-color:var(--brand-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-ink) 22%,transparent)}
+.hero .field{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff}
+.hero .field:focus{background:rgba(255,255,255,.16);border-color:var(--pea);box-shadow:0 0 0 3px rgba(200,234,82,.25)}
+.btn{border-radius:16px;background:var(--brand);color:#fff;font-weight:800;padding:13px 18px;min-height:48px;white-space:nowrap;transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.08)}
 .btn:active{transform:scale(.97)}
 .btn.pea{background:var(--pea);color:var(--spinach)}
-.btn.ghost{background:#fff;color:var(--spinach);border:1.5px solid var(--line)}
+.btn.ghost{background:var(--card);color:var(--brand-ink);border:1.5px solid var(--line)}
 .btn.wide{width:100%}
 
 /* Panels */
-.panel{padding:22px 16px 0;display:grid;gap:14px}
-.card{background:var(--card);border-radius:24px;padding:18px;display:grid;gap:10px}
-.card h2{font-size:21px}
+.panel{padding:24px 16px 0;display:grid;gap:14px}
+.card{background:var(--card);border-radius:26px;padding:20px;display:grid;gap:10px;box-shadow:var(--shadow)}
+.card h2{font-size:22px}
 .hint{color:var(--muted);font-size:13px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two label{display:grid;place-items:center;text-align:center;cursor:pointer}
 .file{position:absolute;width:1px;height:1px;opacity:0}
-.two label:focus-within{outline:3px solid var(--turnip);outline-offset:2px}
+.two label:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .progress{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
-.progress i{display:block;height:100%;width:0;background:var(--spinach);transition:width .2s}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--pea));transition:width .2s}
 #ocrImg{width:100%;max-height:180px;object-fit:contain;border-radius:14px;background:var(--paper)}
 .notice{background:#fff3d6;border:1px solid #e7c77d;border-radius:12px;padding:10px 12px;font-size:13px;color:#49340d}
 .confidence-note{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.4;text-align:center;padding:0 8px}
-.source-note{background:#f1f5e8;border-radius:12px;padding:10px 12px;color:var(--muted);font-size:12px;line-height:1.45}
+.source-note{background:var(--soft);border-radius:12px;padding:10px 12px;color:var(--muted);font-size:12px;line-height:1.45}
 
-.check{margin:18px 16px 0;font-size:13px;color:var(--muted);text-align:center}
-.recent{margin:22px 16px 0}
-.recent header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-.recent h2{font-size:19px}
+.check{margin:20px 16px 0;font-size:13px;color:var(--muted);text-align:center}
+.recent{margin:24px 16px 0}
+.recent header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.recent h2{font-size:20px}
 .link{color:var(--muted);font-weight:700;font-size:13px;padding:6px}
-.row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border-radius:18px;padding:11px 14px;margin-bottom:8px}
-.row b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row small{color:var(--muted)}
-.row div{min-width:0}
-.dot{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset -4px -5px 8px rgba(0,0,0,.22)}
+.row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(20,38,28,.05);transition:transform .1s,border-color .15s}
+.row:hover{border-color:var(--brand-ink)}
+.row:active{transform:scale(.985)}
+.row b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row>div{min-width:0}
+.row .end{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.row .end .lang-badge{margin-left:0}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),var(--c);box-shadow:inset -4px -5px 8px rgba(0,0,0,.22)}
+.pill{font-size:11.5px;font-weight:800;line-height:1;padding:5px 9px;border-radius:99px;background:var(--c);color:var(--on);white-space:nowrap}
 
 /* Verdict colours */
 .v-vegan{--c:var(--pea);--on:var(--spinach)}
@@ -96,18 +147,22 @@ h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;letter-spac
 .v-unknown{--c:#4d5e52;--on:#fff}
 
 /* Tab bar */
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(428px,calc(100% - 24px));background:#fff;border-radius:99px;padding:6px;display:grid;grid-template-columns:repeat(3,1fr);box-shadow:0 8px 28px rgba(18,61,42,.22);z-index:20}
-.tabs button{border-radius:99px;min-height:48px;font-weight:800;color:var(--muted)}
-.tabs button[aria-selected=true]{background:var(--spinach);color:#fff}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(428px,calc(100% - 24px));background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);border-radius:99px;padding:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;box-shadow:0 12px 32px -8px rgba(18,61,42,.38);z-index:20}
+.tabs button{border-radius:99px;min-height:54px;font-weight:800;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .18s,color .18s}
+.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected=true]{background:var(--brand);color:#fff}
 
 /* Sheets */
-.overlay{position:fixed;inset:0;z-index:50;background:rgba(10,30,20,.6);display:flex;align-items:flex-end;justify-content:center}
-.sheet{width:100%;max-width:460px;max-height:92dvh;background:var(--paper);border-radius:32px 32px 0 0;overflow:hidden;display:flex;flex-direction:column;animation:up .22s cubic-bezier(.16,1,.3,1)}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(6,22,14,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:460px;max-height:92dvh;background:var(--paper);border-radius:34px 34px 0 0;overflow:hidden;display:flex;flex-direction:column;animation:up .26s cubic-bezier(.16,1,.3,1)}
 .sheet:focus{outline:none}
 @keyframes up{from{transform:translateY(60%)}}
 .scroll{overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
-.close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.16);font-size:24px;line-height:1;z-index:2}
-.verdict{position:relative;background:var(--c);color:var(--on);padding:26px 22px 24px;border-radius:0 0 32px 32px}
+.close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.18);color:inherit;font-size:24px;line-height:1;z-index:2}
+.verdict{position:relative;color:var(--on);padding:30px 22px 26px;border-radius:0 0 34px 34px;background:radial-gradient(120% 90% at 95% -10%,rgba(255,255,255,.3),transparent 60%),var(--c)}
+.verdict::before{content:"";position:absolute;top:9px;left:50%;width:42px;height:4px;border-radius:9px;background:currentColor;opacity:.28;transform:translateX(-50%)}
+.v-icon{width:60px;height:60px;border-radius:20px;background:rgba(255,255,255,.26);display:grid;place-items:center;margin-bottom:14px}
+.v-icon svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .verdict h2{font-size:clamp(34px,11vw,46px);padding-right:44px}
 .verdict p{margin-top:8px;font-weight:600;font-size:14px}
 .verdict .product{font-family:var(--display);font-weight:600;font-size:18px;margin-top:14px;overflow-wrap:anywhere}
@@ -118,7 +173,7 @@ h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;letter-spac
 /* Keep the first result screen calm; detailed analysis is opt-in. */
 .sheet:not(.details-open) .body{display:none}
 .details-toggle{margin-top:18px;min-height:46px;padding:11px 18px;background:var(--on);color:var(--c);border:2px solid currentColor}
-.details-toggle:focus-visible{outline:3px solid var(--turnip);outline-offset:3px}
+.details-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media (orientation:landscape) and (min-width:600px){
   .sheet:not(.details-open) #resultScroll{grid-template-columns:minmax(0,1fr)}
   .sheet:not(.details-open) .verdict{border-radius:0;padding:34px;display:flex;flex-direction:column;justify-content:center;min-height:100%}
@@ -126,34 +181,36 @@ h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;letter-spac
   .sheet:not(.details-open) .details-toggle{align-self:flex-start}
 }
 .balls{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
-.meter{width:124px;height:124px;margin:0 auto 6px;border-radius:50%;position:relative;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 3px var(--line);display:grid;place-items:center}
-.meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--fill);transition:height .45s ease-out}
-.meter strong{position:relative;font-family:var(--display);font-size:29px;background:rgba(255,255,255,.92);border-radius:99px;padding:0 10px}
+.balls>div:not(.sentence){background:var(--card);border-radius:22px;padding:14px 8px 12px;box-shadow:var(--shadow)}
+.meter{width:116px;height:116px;margin:0 auto 8px;border-radius:50%;position:relative;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 3px var(--line);display:grid;place-items:center}
+.meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--fill);transition:height .6s cubic-bezier(.2,.8,.2,1)}
+.meter::after{content:"";position:absolute;left:18%;top:10%;width:36%;height:20%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);transform:rotate(-24deg);pointer-events:none}
+.meter strong{position:relative;z-index:1;font-family:var(--display);font-size:28px;background:var(--glass);border-radius:99px;padding:0 10px}
 .balls b{display:block}
 .balls small{color:var(--muted)}
 .sentence{grid-column:1/-1;font-weight:700;font-size:14px}
 .body h3{font-size:18px;margin-bottom:8px}
-.flag{background:#fff;border-radius:18px;padding:13px 14px;margin-bottom:8px;display:flex;gap:12px}
+.flag{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:8px;display:flex;gap:12px}
 .flag .dot{width:18px;height:18px;margin-top:2px}
 .flag b{display:block;font-size:14px}
 .flag p{font-size:13px;color:var(--muted)}
-.ingredients{background:#fff;border-radius:18px;padding:14px;font-size:14px;overflow-wrap:anywhere}
+.ingredients{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;font-size:14px;overflow-wrap:anywhere}
 .ingredients h4{font-size:12px;color:var(--muted);margin-bottom:2px}
 .ingredients div+div{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .ingredients p{white-space:pre-line}
-mark{background:#ffe27a;color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
+mark{background:#ffe27a;color:#14261c;border-radius:4px;padding:0 2px;font-weight:700}
 mark.m-not_veg{background:#ffd6d2;color:#7a130e;box-shadow:inset 0 -2px 0 var(--tomato)}
 mark.m-veg_not_vegan{background:#ffe7c7;color:#5c2d00;box-shadow:inset 0 -2px 0 var(--carrot)}
 mark.m-ambiguous{background:#efe3fa;color:#3d1c59;box-shadow:inset 0 -2px 0 var(--turnip)}
 .lang-badge{flex:none;font-size:12px;font-weight:800;line-height:1;padding:5px 8px;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--ink);display:inline-flex;align-items:center;gap:5px;margin-left:auto;white-space:nowrap}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tags span{background:var(--c);color:var(--on);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}
-.conflict{background:#ffe3e0;border-radius:14px;padding:11px 13px;font-size:13px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 90px);z-index:60;background:var(--ink);color:#fff;border-radius:99px;padding:11px 18px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px)}
-.rule{background:#fff;border-radius:18px;padding:13px 14px;display:flex;gap:12px}
+.conflict{background:#ffe3e0;color:#5a1410;border-radius:14px;padding:11px 13px;font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 100px);z-index:60;background:var(--toast-bg);color:var(--toast-fg);border-radius:99px;padding:11px 18px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);box-shadow:0 10px 28px -8px rgba(0,0,0,.45)}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:13px 14px;display:flex;gap:12px}
 .rule .dot{width:18px;height:18px;margin-top:2px}
 .rule p{font-size:13px;color:var(--muted)}
-.sheet-head{padding:20px 20px 12px;position:relative;display:grid;gap:12px}
+.sheet-head{padding:22px 20px 12px;position:relative;display:grid;gap:12px}
 .rules-list{padding:0 16px calc(env(safe-area-inset-bottom) + 20px);display:grid;gap:8px}
 .lbl{display:block;font-weight:800;font-size:13px;margin-bottom:5px}
 .hero .lbl{color:#fff}
@@ -166,7 +223,16 @@ mark.m-ambiguous{background:#efe3fa;color:#3d1c59;box-shadow:inset 0 -2px 0 var(
 #results b{white-space:normal}
 details summary{font-weight:800;cursor:pointer;min-height:32px}
 details[open] summary{margin-bottom:8px}
-.hint a{color:var(--spinach);font-weight:700}
+.hint a{color:var(--brand-ink);font-weight:700}
+.tests{list-style:none}
+details.card{display:block}
+details.card>*+*{margin-top:10px}
+.hero .hint{display:block;color:#d5e6d8;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--brand-ink);font-weight:700;font-size:13px;text-decoration:none;transition:border-color .15s}
+.chips a:hover{border-color:var(--brand-ink)}
+.chips a::after{content:"\2197";opacity:.55}
+.shop-links{display:grid;gap:10px;padding:4px 2px 0}
 
 /* Landscape: side rail, two columns, full-height result */
 @media (orientation:landscape) and (min-width:600px){
@@ -177,10 +243,10 @@ details[open] summary{margin-bottom:8px}
   #panel-barcode .entry{margin:0}
   body:not([data-mode=barcode]) .panel{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:12px 12px 0}
   #panel-photo:has(#ocrBox[hidden])>.card{grid-column:1/-1}
-  .tabs{left:0;top:0;bottom:0;transform:none;width:calc(84px + env(safe-area-inset-left));padding:8px 8px 8px calc(8px + env(safe-area-inset-left));border-radius:0;grid-template-columns:1fr;align-content:center;gap:8px}
-  .tabs button{border-radius:16px;min-height:60px;font-size:13px}
+  .tabs{left:0;top:0;bottom:0;transform:none;width:calc(84px + env(safe-area-inset-left));padding:8px 8px 8px calc(8px + env(safe-area-inset-left));border:0;border-right:1px solid var(--line);border-radius:0;grid-template-columns:1fr;align-content:center;gap:8px}
+  .tabs button{border-radius:16px;min-height:62px;font-size:12px}
   .scan-idle{padding:12px 0}
-  .ball-btn{width:clamp(116px,36vh,200px);height:clamp(116px,36vh,200px);font-size:21px;box-shadow:0 0 0 9px rgba(200,234,82,.13),0 0 0 18px rgba(200,234,82,.06),0 12px 22px rgba(0,0,0,.3)}
+  .ball-btn{width:clamp(116px,36vh,200px);height:clamp(116px,36vh,200px);font-size:21px;box-shadow:0 0 0 9px rgba(200,234,82,.13),0 0 0 18px rgba(200,234,82,.06),0 12px 22px rgba(0,0,0,.3),inset -8px -10px 18px rgba(60,100,0,.28)}
   .ball-btn svg{width:38px;height:38px}
   .scan-idle p{margin-top:24px}
   .cam{margin-top:0;min-height:0}
@@ -191,7 +257,10 @@ details[open] summary{margin-bottom:8px}
   .sheet{max-width:980px;height:100dvh;max-height:100dvh;border-radius:0}
   #resultScroll{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;padding:0}
   .verdict{overflow-y:auto;border-radius:0 28px 28px 0;padding:22px 18px 18px calc(18px + env(safe-area-inset-left))}
+  .verdict::before{display:none}
   .verdict h2{font-size:clamp(30px,5vw,46px)}
+  .v-icon{width:48px;height:48px;border-radius:16px;margin-bottom:10px}
+  .v-icon svg{width:26px;height:26px}
   .body{overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:14px calc(14px + env(safe-area-inset-right)) 20px 14px}
   .meter{width:96px;height:96px}
   .meter strong{font-size:24px}
@@ -208,7 +277,7 @@ details[open] summary{margin-bottom:8px}
 <div class="app">
   <header class="hero">
     <div class="top">
-      <h1 class="brand"><span class="peas" aria-hidden="true"><i></i><i></i><i></i></span>Veggie Balls</h1>
+      <div><h1 class="brand"><span class="peas" aria-hidden="true"><i></i><i></i><i></i></span>Veggie Balls</h1><p class="tagline">Veggie and vegan checker</p></div>
       <button class="rules-btn" id="rulesBtn" type="button">E-numbers</button>
     </div>
     <section id="panel-barcode" role="tabpanel" aria-labelledby="tab-barcode">
@@ -219,7 +288,7 @@ details[open] summary{margin-bottom:8px}
         </button>
         <p>Point at a barcode to see if it's veggie or vegan</p>
       </div>
-      <div class="cam" id="cam" hidden><div id="reader"></div><button id="camClose" type="button">Close camera</button></div>
+      <div class="cam" id="cam" hidden><div id="reader"></div><div class="reticle" aria-hidden="true"><i></i></div><button id="camClose" type="button">Close camera</button></div>
       <form class="entry" id="barcodeForm">
         <div><label class="lbl" for="barcodeInput">Or type the barcode number</label><span class="hint" id="barcodeHelp">Numbers only; spaces and dashes are ignored.</span><input class="field" id="barcodeInput" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="barcodeHelp"></div>
         <button class="btn pea" type="submit">Check</button>
@@ -249,6 +318,7 @@ details[open] summary{margin-bottom:8px}
       <div class="col">
         <form class="card" id="searchForm" role="search">
           <h2>Find a food or drink</h2>
+          <p class="hint">Type a name, or add a shop to narrow it: Waitrose hummus, Tesco Finest, M&amp;S Plant Kitchen.</p>
           <div class="entry" style="margin:0">
             <input class="field" id="searchInput" type="search" enterkeyhint="search" autocomplete="off" aria-label="Product or brand name" minlength="2">
             <button class="btn" type="submit">Search</button>
@@ -256,20 +326,27 @@ details[open] summary{margin-bottom:8px}
         </form>
         <p class="status" id="searchStatus" role="status" hidden><span class="spin" id="searchSpin"></span><span id="searchText"></span></p>
         <div id="results"></div>
+        <div class="shop-links" id="shopLinks" hidden></div>
       </div>
       <div class="col">
         <form class="card" id="pasteForm">
           <h2>Paste ingredients</h2>
           <p class="hint">English, French, Italian, German, Spanish and more.</p>
           <div><label class="lbl" for="pasteName">Product name (optional)</label><input class="field" id="pasteName"></div>
-          <div><label class="lbl" for="pasteText">Ingredients</label><textarea class="field" id="pasteText" rows="4" spellcheck="true" placeholder="Paste the full ingredients list here"></textarea></div>
+          <div><label class="lbl" for="pasteText">Ingredients</label><textarea class="field" id="pasteText" rows="4" spellcheck="true"></textarea></div>
           <button class="btn wide" type="submit">Check ingredients</button>
         </form>
         <details class="card">
           <summary>Where answers come from</summary>
-          <p class="hint">Open Food Facts, Open Products Facts, USDA FoodData Central (US labels), UPCitemdb for product names, and the built-in food and drink lists.</p>
+          <p class="hint">Open Food, Products, Beauty and Pet Food Facts (by barcode and by name, with a UK-first search and shop-aware filters for Waitrose, Tesco, Sainsbury's, M&amp;S, Asda, Morrisons, Aldi, Lidl, Co-op, Ocado and Iceland own brands); Open Prices for product names; USDA and NIH supplement labels (both US); UPCitemdb; Spoonacular and Edamam if you add keys; and the built-in food, drink and shop notes, which haven't been independently checked. If a search finds few matches, it widens itself to more databases, a looser wording and an any-word match.</p>
           <p class="hint">USDA's shared key runs out quickly. A <a href="https://fdc.nal.usda.gov/api-key-signup.html" target="_blank" rel="noopener">free key of your own</a> raises the limit. It stays on this device.</p>
           <div><label class="lbl" for="usdaKey">Your USDA key</label><input class="field" id="usdaKey" autocomplete="off" spellcheck="false"></div>
+          <p class="hint">Optional extra databases. Add your own key from <a href="https://spoonacular.com/food-api" target="_blank" rel="noopener">Spoonacular</a> or <a href="https://developer.edamam.com/" target="_blank" rel="noopener">Edamam</a>; check their current free limits.</p>
+          <div><label class="lbl" for="spoonKey">Spoonacular key</label><input class="field" id="spoonKey" autocomplete="off" spellcheck="false"></div>
+          <div><label class="lbl" for="edamamId">Edamam app ID</label><input class="field" id="edamamId" autocomplete="off" spellcheck="false"></div>
+          <div><label class="lbl" for="edamamKey">Edamam app key</label><input class="field" id="edamamKey" autocomplete="off" spellcheck="false"></div>
+          <button class="btn ghost wide" type="button" id="testBtn">Test the databases</button>
+          <ul class="hint tests" id="testList" role="status"></ul>
         </details>
       </div>
     </section>
@@ -283,9 +360,9 @@ details[open] summary{margin-bottom:8px}
 </div>
 
 <nav class="tabs" role="tablist" aria-label="Checker modes">
-  <button id="tab-barcode" role="tab" data-mode="barcode" aria-selected="true" aria-controls="panel-barcode">Scan</button>
-  <button id="tab-photo" role="tab" data-mode="photo" aria-selected="false" aria-controls="panel-photo">Photo</button>
-  <button id="tab-paste" role="tab" data-mode="paste" aria-selected="false" aria-controls="panel-paste">Look up</button>
+  <button id="tab-barcode" role="tab" data-mode="barcode" aria-selected="true" aria-controls="panel-barcode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 8v8m3.5-8v8M14 8v8m3-8v8"/></svg><span>Scan</span></button>
+  <button id="tab-photo" role="tab" data-mode="photo" aria-selected="false" aria-controls="panel-photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Photo</span></button>
+  <button id="tab-paste" role="tab" data-mode="paste" aria-selected="false" aria-controls="panel-paste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Look up</span></button>
 </nav>
 
 <div class="overlay" id="resultModal" hidden>
@@ -293,6 +370,7 @@ details[open] summary{margin-bottom:8px}
     <div class="scroll" id="resultScroll">
       <div class="verdict" id="banner">
         <button class="close" aria-label="Close result">&times;</button>
+        <div class="v-icon" id="vIcon" aria-hidden="true"></div>
         <h2 id="vTitle"></h2>
         <p id="vLine"></p>
         <p class="product" id="vProduct"></p>
@@ -313,6 +391,7 @@ details[open] summary{margin-bottom:8px}
           <textarea class="field" id="saveText" rows="4" aria-label="Ingredients from the packet"></textarea>
           <button class="btn wide">Check and save</button>
           <button class="btn ghost wide" type="button" id="toPhoto">Photograph the label instead</button>
+          <button class="btn ghost wide" type="button" id="toSearch">Search by product name instead</button>
         </form>
         <div id="ingBox">
           <h3>Ingredients and notes</h3>
@@ -326,6 +405,7 @@ details[open] summary{margin-bottom:8px}
           <p class="source-note" id="sourceNote"></p>
           <button class="link" id="refreshBtn" type="button" hidden>Refresh database check</button>
         </div>
+        <div id="elsewhere" hidden></div>
       </div>
     </div>
   </div>
@@ -853,6 +933,276 @@ const VERIFIED_UK_RECORDS = {
   }
 };
 
+
+const UK_RETAIL_DATABASE = [
+  {
+    id: "hb-high-fibre-gummies",
+    match: /high fibre vegan gummies|holland.*barrett.*gummies/i,
+    barcodes: ["5021812011011"],
+    name: "Holland & Barrett High Fibre Vegan Gummies (90 Gummies)",
+    brand: "Holland & Barrett",
+    retailer: "Holland & Barrett",
+    ingredients: "Inulin, Sucrose, Glucose Syrup, Water, Gelling Agent (Pectin), Acidity Regulators (Citric Acid, Sodium Citrate), Natural Orange Flavouring, Purple Carrot Juice Concentrate, Coconut Oil, Canola Oil, Colour (Curcumin), Glazing Agent (Carnauba Wax). Suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "hb-vegan-omega-369",
+    match: /vegan triple omega|holland.*barrett.*omega/i,
+    barcodes: ["5021812011028"],
+    name: "Holland & Barrett Vegan Triple Omega 3-6-9 Gummies",
+    brand: "Holland & Barrett",
+    retailer: "Holland & Barrett",
+    ingredients: "Sweeteners (Maltitol Syrup, Erythritol), Humectants (Sorbitol Syrup, Glycerol), Flaxseed Oil, Alpha-Cyclodextrin, Concentrated Apple Juice, Gelling Agent (Pectin), Pantothenic Acid, Acid (Citric Acid), Natural Flavourings, Acidity Regulator (Trisodium Citrate), Antioxidant (Ascorbic Acid), Glazing Agent (Carnauba Wax). Suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "hb-dark-choc-brazil-nuts",
+    match: /dark chocolate brazil nuts|holland.*barrett.*brazil/i,
+    barcodes: ["5021812011035"],
+    name: "Holland & Barrett Dark Chocolate Brazil Nuts (with Friendly Bacteria)",
+    brand: "Holland & Barrett",
+    retailer: "Holland & Barrett",
+    ingredients: "Dark Chocolate (70% Cocoa Solids Minimum) [Cocoa Mass, Sugar, Cocoa Butter, Emulsifier (Soya Lecithin), Natural Vanilla Flavouring], Brazil Nuts, Bacillus Coagulans, Glazing Agent (Gum Arabic). Suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "hb-fellows-mallows",
+    match: /free from fellows.*mallows|mini pink.*white.*mallows/i,
+    barcodes: ["5060439123012"],
+    name: "Free From Fellows Mini Pink & White Vanilla Mallows",
+    brand: "Free From Fellows",
+    retailer: "Holland & Barrett",
+    ingredients: "Glucose-Fructose Syrup, Sugar, Water, Dextrose, Carrageenan, Maize Starch, Hydrolysed Rice Protein, Natural Vanilla Flavouring, Beetroot Juice Concentrate. Suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "hb-fellows-sugar-free-bears",
+    match: /free from fellows.*bears|sugar.?free.*gummies.*bears/i,
+    barcodes: ["5060439123029"],
+    name: "Free From Fellows Sugar Free Fruit Bears",
+    brand: "Free From Fellows",
+    retailer: "Holland & Barrett",
+    ingredients: "Sweetener (Maltitol Syrup), Modified Potato Starch, Acid (Citric Acid), Natural Flavourings (Lemon, Apple, Orange, Cherry), Concentrates (Black Carrot, Spirulina, Safflower), Coconut Oil, Glazing Agent (Carnauba Wax). Suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "hb-ultra-vegan-multi",
+    match: /ultra vegan multivitamin|holland.*barrett.*multivitamin/i,
+    barcodes: ["5021812011042"],
+    name: "Holland & Barrett Ultra Vegan Multivitamin & Mineral",
+    brand: "Holland & Barrett",
+    retailer: "Holland & Barrett",
+    ingredients: "Bulking Agents (Microcrystalline Cellulose, Dicalcium Phosphate), Vitamin C, Magnesium Oxide, Capsule/Tablet Coating (Hydroxypropyl Methylcellulose), Ferrous Fumarate, Niacin, Vitamin E, Zinc Oxide, Pantothenic Acid, Vitamin B6, Vitamin B1, Vitamin B2, Lichen Vitamin D3, Folic Acid, Potassium Iodide, Vitamin B12, Biotin, Copper Complexes of Chlorophyllins, Sweet Orange Extract, Peppermint Oil. Suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "hb-marine-collagen",
+    match: /marine collagen.*vitamin c|holland.*barrett.*collagen/i,
+    barcodes: ["5021812011059"],
+    name: "Holland & Barrett Marine Collagen with Vitamin C",
+    brand: "Holland & Barrett",
+    retailer: "Holland & Barrett",
+    ingredients: "Hydrolysed Marine Collagen (Fish), Vitamin C (Ascorbic Acid), Bulking Agent (Microcrystalline Cellulose), Anti-Caking Agents (Magnesium Stearate, Silicon Dioxide).",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: false,
+    declaredVeg: false,
+    nonVeg: true,
+    nonVegan: true
+  },
+  {
+    id: "po-choc-chip-almond-bar",
+    match: /choc chip.*almond butter protein bar|planet organic.*protein bar/i,
+    barcodes: ["5060319870104"],
+    name: "Planet Organic Choc Chip & Almond Butter Protein Bar",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "Organic Dates, Organic Roasted Almonds (Almond Butter & Pieces), Organic Pea Protein, Organic Brown Rice Protein, Organic Chia Seeds, Organic Dark Chocolate Chips (Cocoa Mass, Coconut Sugar, Cocoa Butter), Sea Salt. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-paleo-granola",
+    match: /paleo granola|planet organic.*granola/i,
+    barcodes: ["5060319870111"],
+    name: "Planet Organic Paleo Granola The Original",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "Organic Cashews, Organic Pumpkin Seeds, Organic Hazelnuts, Organic Almonds, Organic Sunflower Seeds, Organic Coconut Flakes, Organic Coconut Sugar, Organic Cinnamon. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-bourbon-vanilla-keto-bar",
+    match: /bourbon vanilla keto bar|planet organic.*keto bar/i,
+    barcodes: ["5060319870128"],
+    name: "Planet Organic Bourbon Vanilla Keto Bar",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "Organic Almonds, Organic Pumpkin Seeds, Organic Chicory Fibre, Organic Cocoa Butter, Organic Ground Flaxseed, Natural Bourbon Vanilla Extract, Pink Himalayan Salt. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-peanut-butter-cup",
+    match: /planet organic.*peanut butter cup|raw chocolate.*peanut butter cup/i,
+    barcodes: ["5060319870135"],
+    name: "Planet Organic Peanut Butter Cup",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "Organic Roasted Peanuts (45%), Organic Raw Chocolate (Cocoa Mass, Coconut Blossom Sugar, Cocoa Butter), Himalayan Pink Salt. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-bodyme-chia-vanilla",
+    match: /bodyme chia vanilla|chia vanilla.*planet organic/i,
+    barcodes: ["5060319870142"],
+    name: "Planet Organic BodyMe Chia Vanilla Bar",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "Organic Dates, Organic Cashews, Organic Chia Seeds, Organic Almonds, Natural Vanilla Flavouring. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-evolve-african-orange-lotion",
+    match: /evolve african orange body lotion|african orange body lotion/i,
+    barcodes: ["5060319870159"],
+    name: "Evolve African Orange Body Lotion (Planet Organic)",
+    brand: "Evolve Organic Beauty",
+    retailer: "Planet Organic",
+    ingredients: "Aqua (Water), Helianthus Annuus (Sunflower) Seed Oil, Butyrospermum Parkii (Shea) Butter, Theobroma Cacao (Cocoa) Seed Butter, Glycerin, Glyceryl Stearate, Cetearyl Alcohol, Olea Europaea (Olive) Fruit Oil, Linum Usitatissimum (Linseed) Seed Oil, Aloe Barbadensis Leaf Juice Powder, Sweet Orange Oil. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "hb-manuka-honey-mgo250",
+    match: /manuka honey.*mgo|holland.*barrett.*manuka/i,
+    barcodes: ["5021812011066"],
+    name: "Holland & Barrett Manuka Honey MGO 250+ (250g)",
+    brand: "Holland & Barrett",
+    retailer: "Holland & Barrett",
+    ingredients: "100% New Zealand Multifloral Manuka Honey. Suitable for vegetarians, not suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: false,
+    declaredVeg: true
+  },
+  {
+    id: "hb-whey-protein-isolate",
+    match: /precision engineered.*whey|holland.*barrett.*whey/i,
+    barcodes: ["5021812011073"],
+    name: "Precision Engineered 100% Whey Protein (Chocolate)",
+    brand: "Precision Engineered",
+    retailer: "Holland & Barrett",
+    ingredients: "Whey Protein Concentrate (Milk), Cocoa Powder, Flavouring, Thickener (Xanthan Gum), Sweetener (Sucralose). Suitable for vegetarians, not suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: false,
+    declaredVeg: true
+  },
+  {
+    id: "hb-vegan-protein-chocolate",
+    match: /vegan protein.*chocolate|holland.*barrett.*vegan protein/i,
+    barcodes: ["5021812011080"],
+    name: "Holland & Barrett Vegan Protein Powder (Belgian Chocolate)",
+    brand: "Holland & Barrett",
+    retailer: "Holland & Barrett",
+    ingredients: "Pea Protein Isolate (68%), Brown Rice Protein (14%), Fat-Reduced Cocoa Powder (10%), Natural Flavourings, Pumpkin Seed Protein, Thickener (Xanthan Gum), Sweetener (Steviol Glycosides). Suitable for vegans.",
+    source: "Holland & Barrett UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-organic-tempeh",
+    match: /organic tempeh|planet organic.*tempeh/i,
+    barcodes: ["5060319870166"],
+    name: "Planet Organic Organic Soya Tempeh",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "Whole Organic Soya Beans (98%), Water, Rhizopus Oligosporus Culture, Organic Apple Cider Vinegar. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-organic-miso-paste",
+    match: /organic.*miso paste|planet organic.*miso/i,
+    barcodes: ["5060319870173"],
+    name: "Planet Organic Organic White Miso Paste",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "Organic Fermented Rice (Organic Rice, Water, Koji Spores), Organic Whole Soya Beans, Sea Salt. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-raw-cacao-nibs",
+    match: /raw cacao nibs|planet organic.*cacao/i,
+    barcodes: ["5060319870180"],
+    name: "Planet Organic Raw Ecuadorian Cacao Nibs",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "100% Organic Raw Criollo Cacao Nibs. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "po-organic-kombucha",
+    match: /organic kombucha|planet organic.*kombucha/i,
+    barcodes: ["5060319870197"],
+    name: "Planet Organic Organic Ginger & Lemon Kombucha",
+    brand: "Planet Organic",
+    retailer: "Planet Organic",
+    ingredients: "Filtered Water, Live Kombucha Culture, Raw Cane Sugar (fermented), Organic Ginger Root Extract (1.5%), Organic Lemon Juice Concentrate (1%), Organic Green Tea. Suitable for vegans.",
+    source: "Planet Organic UK Catalogue",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "uk-supermarket-oat-crumbles",
+    match: /oat crumbles|vegan.*chocolate.*crumbles/i,
+    barcodes: ["5000119001231"],
+    name: "UK Free-From Chocolate Oat Crumbles",
+    brand: "UK Free-From Range",
+    retailer: "UK Supermarket & Health",
+    ingredients: "Oat Flour (35%), Sugar, Cocoa Mass, Cocoa Butter, Shea Oil, Emulsifier (Sunflower Lecithin), Natural Vanilla Flavouring. Suitable for vegans.",
+    source: "UK Supermarket Reference DB",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  {
+    id: "uk-supermarket-halloumi-style",
+    match: /halloumi|cyprus grilling cheese/i,
+    barcodes: ["5290001001238"],
+    name: "Cypriot Grilling Cheese / Halloumi Style",
+    brand: "Mediterranean Dairy UK",
+    retailer: "UK Supermarket & Deli",
+    ingredients: "Pasteurised Sheep's and Goat's Milk (or Cow's Milk), Salt, Mint, Non-Animal Rennet / Microbial Rennet. Suitable for vegetarians.",
+    source: "UK Deli & Dairy Reference DB",
+    declaredVegan: false,
+    declaredVeg: true
+  }
+];
+
 const PDO_ANIMAL_RENNET_CHEESES = [
   "parmigiano reggiano", "parmigiano-reggiano", "parmesan pdo", "parmesan dop", "authentic parmesan",
   "grana padano", "pecorino romano", "pecorino sardo", "pecorino toscano", "pecorino siciliano",
@@ -1090,6 +1440,57 @@ const MULTI_LANG_GLOSSARY = [
   { re: /\bsüt\b/gi, en: "milk", lang: "Turkish" }
 ];
 
+// ===== EXTRA RULES AND DATA CLEAN-UP =====
+// Words are matched with letter-aware boundaries so accented languages work
+const words = list => new RegExp(`(?<!\\p{L})(?:${list})(?!\\p{L})`, "iu");
+RULES_DATABASE.push(
+  { id: "more-meat-fish", code: "Meat / Fish", name: "Meat or fish", status: "not_veg",
+    patterns: [words("duck|goose|venison|gammon|chorizo|salami|pepperoni|prosciutto|pancetta|veal|mutton|rabbit|pheasant|partridge|sausages?|black pudding|'nduja|trout|herring|hake|pollock|squid|octopus|mussels?|oysters?|clams?|scallops?|seafood|shellfish|caviar|fish|meat (?:stock|extract|broth)|bone (?:broth|stock)|animal fats?")],
+    reason: "Meat, poultry, fish or something made from them." },
+  { id: "foreign-meat-fish", code: "Meat / Fish", name: "Meat or fish (non-English label)", status: "not_veg",
+    patterns: [words("poulet|porc|bœuf|boeuf|viande|poisson|maiale|manzo|pollo|pesce|carne|jamón|cerdo|vacuno|ternera|pescado|schweinefleisch|rindfleisch|hähnchen|hühnerfleisch|fisch|kurczak\\p{L}*|wieprzow\\p{L}*|wołow\\p{L}*|frango|peixe|varkensvlees|rundvlees"), words("żelatyn\\p{L}*|gelatina|gelatinas")],
+    reason: "Meat, fish or gelatine named in another language." },
+  { id: "parmesan", code: "Rennet", name: "Parmesan", status: "not_veg",
+    patterns: [/(?<!(?:vegan|vegetarian|veggie|plant[- ]based) )\bparmesan\b/i, /\bparmigiano\b/i],
+    reason: "Real Parmesan is a protected name and is made with calf rennet." },
+  { id: "cosmetic-animal", code: "Cosmetics", name: "Animal-derived cosmetic ingredient", status: "not_veg",
+    patterns: [words("ci ?75470|natural red 4|crimson lake|squalene ?\\(shark\\)|shark liver oil")],
+    reason: "Carmine or shark-derived ingredient." },
+  { id: "cosmetic-bee", code: "Cosmetics", name: "Beeswax / animal cosmetic ingredient", status: "veg_not_vegan",
+    patterns: [words("cera alba|keratin|royal jelly|propolis")],
+    reason: "From bees or animal hair; not vegan." },
+  { id: "more-dairy-egg", code: "Dairy / Egg", name: "Cheese, yoghurt or other dairy and egg", status: "veg_not_vegan",
+    patterns: [words("cheese|cheddar|mozzarella|parmesan|parmigiano|yogh?urt|ghee|paneer|mascarpone|ricotta|feta|halloumi|dairy|milkfat|fromage|formaggio|queso|käse|queijo|kaas|huevo|uovo|eigelb|eieren|ovos")],
+    reason: "Made from milk or eggs." },
+  { id: "cheese-rennet", code: "Rennet", name: "Cheese: rennet not stated", status: "ambiguous",
+    patterns: [/(?<!cream )\b(cheese|cheddar|mozzarella)\b(?! (flavour|flavor|seasoning))/i],
+    reason: "Cheese can be set with animal rennet. Look for a V mark or 'vegetarian cheese'." },
+  { id: "vitamin-d3", code: "Vitamin D3", name: "Vitamin D3 of unstated source", status: "ambiguous", veganOnly: true,
+    patterns: [/\bvitamin d3\b(?![^,;]*(lichen|vegan))/i],
+    reason: "Usually from sheep's wool (lanolin); sometimes from lichen." }
+);
+for (const rule of RULES_DATABASE) {
+  if (rule.id === "e101-e270") rule.veganOnly = true;
+  // Accept "E 120" and "E-120" as well as "E120", but not "vitamin E 120mg"
+  rule.patterns = rule.patterns.map(rx => new RegExp(rx.source.replace(/\\be(\d)/g, "(?<!vitamin )\\be[ -]?$1"), rx.flags));
+  if (rule.id === "e471-family") rule.patterns.push(/\bmono[- ]?\s*and\s*di[- ]?glycerides?\b/i);
+}
+
+// Barcodes that fail their check digit, or are obvious placeholders, can't match a real product
+function validGtin(c) {
+  if (!/^(\d{8}|\d{12,14})$/.test(c)) return false;
+  const d = [...c].map(Number), check = d.pop();
+  const sum = d.reverse().reduce((t, n, i) => t + n * (i % 2 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+const realCode = c => validGtin(c) && !/(001234|001238|1234567)/.test(c);
+for (const d of [...BARNIVORE_DATABASE, ...UK_RETAIL_DATABASE]) d.barcodes = (d.barcodes || []).filter(realCode);
+for (const d of BARNIVORE_DATABASE) {
+  d.notes = d.notes.replace(/^Barnivore Verified[^:]*:\s*/, "");
+  if (/Cask/i.test(d.status) || d.id === "old-speckled-hen") d.depends = true;
+}
+for (const d of UK_RETAIL_DATABASE) d.source = "Built-in shop list (unverified)";
+
 // ===== HELPERS =====
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -1117,7 +1518,7 @@ async function getJSON(url, ms = 6000) {
   try {
     const r = await fetch(url, { signal: c.signal, headers: { Accept: "application/json" } });
     // Open Food Facts can return a JSON body for an unknown barcode.
-    if (!r.ok && r.status !== 404) throw new Error(`Request failed (${r.status})`);
+    if (!r.ok && r.status !== 404) throw Object.assign(new Error(`Request failed (${r.status})`), { status: r.status });
     const type = r.headers.get("content-type") || "";
     if (type && !/json/i.test(type)) throw new Error("The data source returned an unexpected response.");
     return await r.json();
@@ -1193,10 +1594,30 @@ async function onlineTranslate(raw, lang) {
 }
 
 // ===== DRINKS =====
+function retailRecord(entry) {
+  return {
+    name: entry.name,
+    brand: entry.brand || entry.retailer,
+    code: entry.barcodes?.[0] || "",
+    ingredients: entry.ingredients,
+    source: entry.source,
+    declaredVegan: Boolean(entry.declaredVegan),
+    declaredVeg: Boolean(entry.declaredVeg),
+    nonVegan: Boolean(entry.nonVegan),
+    nonVeg: Boolean(entry.nonVeg),
+    retail: true
+  };
+}
+function findUkRetail(text, barcode) {
+  const q = (text || "").trim();
+  const entry = UK_RETAIL_DATABASE.find(d => (barcode && d.barcodes?.includes(barcode)) || (q && d.match.test(q)));
+  return entry ? retailRecord(entry) : null;
+}
+
 function drinkRecord(entry) {
   return {
-    name: entry.name, ingredients: entry.notes, source: "Built-in drinks list",
-    declaredVegan: entry.declaredVegan, declaredVeg: entry.declaredVeg, curated: true
+    name: entry.name, ingredients: entry.notes, source: "Built-in drinks notes",
+    declaredVegan: entry.declaredVegan, declaredVeg: entry.declaredVeg, curated: true, depends: Boolean(entry.depends)
   };
 }
 function findDrink(text, barcode) {
@@ -1205,32 +1626,82 @@ function findDrink(text, barcode) {
   return entry ? drinkRecord(entry) : null;
 }
 // ===== DIETARY ENGINE =====
-// Remove phrases that look like animal ingredients but aren't, and allergen warnings
-const FLAVOUR_ITEM = /(?:(?:smoky|cured|streaky|crispy|sweet|roasted|grilled|bbq|barbecue|spicy|tangy|herbed|garlic|onion|cheese(?:\s*(?:&|and)\s*onion)?|salt\s*(?:&|and)\s*vinegar|vegan|plant[- ]based)\s+)*(?:bacon|ham|gammon|sausage|chorizo|salami|pepperoni|beef|steak|brisket|chicken|poultry|turkey|duck|goose|pork|lamb|mutton|venison|anchov(?:y|ies)|prawn|shrimp|crab|lobster|salmon|tuna|cod|haddock|sardine|mackerel|seafood|fish|cheese|butter|milk|cream|honey)/i;
-const FLAVOUR_TAIL = /\s+(?:flavour(?:ing|s|ed)?|flavor(?:ing|s|ed)?|seasoning(?:s)?|aroma|taste|style|type)(?=\b|[.,;()\]]|$)/i;
+// Phrases that look like animal ingredients but aren't, plus allergen warnings, are blanked before matching
+const FLAVOUR_ITEM = /(?:(?:smoky|cured|streaky|crispy|sweet|roasted|grilled|bbq|barbecue|spicy|tangy|herbed|garlic|onion|cheese(?:\s*(?:&|and)\s*onion)?|salt\s*(?:&|and)\s*vinegar|vegan|plant[- ]based)\s+)*(?:bacon|ham|gammon|sausage|chorizo|salami|pepperoni|beef|steak|brisket|chicken|poultry|turkey|duck|goose|pork|lamb|mutton|venison|anchov(?:y|ies)|prawn|shrimp|crab|lobster|salmon|tuna|cod|haddock|sardine|mackerel|seafood|fish|cheese|cheddar|parmesan|mozzarella|butter|milk|cream|honey)/i;
+const FLAVOUR_TAIL = /[\s-]+(?:flavour(?:ing|s|ed)?|flavor(?:ing|s|ed)?|seasoning(?:s)?|aroma|taste|style|type)(?=\b|[.,;()\]]|$)/i;
 const FLAVOUR_PHRASE = new RegExp(`\\b${FLAVOUR_ITEM.source}${FLAVOUR_TAIL.source}`, "gi");
+const HAS_FLAVOUR_PHRASE = new RegExp(FLAVOUR_PHRASE.source, "i");   // no "g": test() must not remember a position
+
+const MEAT_WORDS = "chicken|beef|bacon|ham|pork|sausages?|mince|burgers?|duck|fish|tuna|salmon|turkey|lamb|steak|chorizo|pepperoni|gelatine?|meat";
+const DAIRY_WORDS = "cheese|parmesan|cheddar|mozzarella|feta|butter|milk|cream|yogh?urt|mayo(?:nnaise)?|egg|honey";
+const PLANTS = "coconut|oat|soya?|almond|rice|hazelnut|cashew|pea|hemp|potato|quinoa|spelt|barley|flax|macadamia|walnut|pistachio|tiger ?nut|plant[- ]based|vegan|dairy[- ]free";
+const ANIMAL_LIST = "(?:milk|eggs?|dairy|lactose|gelatine?|meat|fish|honey|isinglass|carmine|cochineal|e[ -]?120|animal[- ](?:products?|ingredients?|derivatives?|fats?|rennet)|shellfish|crustaceans)";
+const VEG_SOURCE = "(?:vegetable|plant|soya?|sunflower|rapeseed|palm)";
+const UNCLEAR_ADDITIVE = "(?:mono[- ]?\\s*and\\s*di[- ]?glycerides?(?: of fatty acids)?|glycer(?:ol|ine|in)|lecithins?|e[ -]?4\\d\\d[a-f]?|e[ -]?322|magnesium stearate|stearic acid)";
+
+const SCRUB = [
+  // allergen and factory statements
+  /\b(?:may (?:also )?contain|traces of|(?:made|produced|packed|prepared|manufactured)(?: [\w-]+){0,4} (?:in|on) (?:a |an |the )?(?:factory|facility|bakery|kitchen|site|line|environment|premises)|peut (?:également )?contenir|pu[òo] contenere|kann(?: [\wäöü]+){0,3} spuren|puede contener|może zawierać|kan(?: ook)? sporen|pode conter)[^.;\n]*/g,
+  /\bnot suitable for [^.;\n]{0,40}allerg(?:y|ies|ic)[^.;\n]*/g,
+  /\b(?:for )?allergens?\b[^.\n]*\bin bold\b/g,
+  // "free from milk and egg", "dairy-free"
+  new RegExp(`\\b(?:free (?:from|of)|contains? no|does not contain|without|no added|no)\\s*:?\\s+${ANIMAL_LIST}(?:\\s*(?:,|and|or|nor|&)\\s*${ANIMAL_LIST})*`, "g"),
+  new RegExp(`\\b${ANIMAL_LIST}[- ]free\\b`, "g"),
+  // meat substitutes and plant versions of dairy
+  new RegExp(`\\b(?:vegan|vegetarian|veggie|plant[- ]based|meat[- ]free|mock|soya?|quorn|vegetable)\\s+['"‘’“”]?(?:${MEAT_WORDS})\\b`, "g"),
+  new RegExp(`\\b(?:${PLANTS})[ -]['"‘’“”]?(?:${DAIRY_WORDS})\\b`, "g"),
+  /\b(?:lait|latte|leche) (?:de|di) (?:coco|cocco|soja|soia|amande|mandorla|almendra|avoine|avena|riso|riz|arroz)\b/g,
+  /\b(?:cocoa|cacao|peanut|shea|nut|sunflower|seed|apple|mango|kokum)[ -](?:seed )?butter\b/g,
+  /\((?:shea|cocoa|cacao|mango)\)\s*(?:seed\s+)?butter\b/g,
+  /\bcream\s*\((?:coconut|soya?|oat)\)/g,
+  /\bcream of tartar\b|\bcream (?:crackers?|soda)\b|\bbutter[ -]?beans?\b|\bmilk thistle\b|\bbeef tomato(?:es)?\b|\bcrab[ -]apples?\b|\blamb'?s lettuce\b|\b(?:chicken|hen) of the woods\b|\boyster mushrooms?\b|\bvegetable suet\b|\bsuet \(vegetable\)/g,
+  /\bcochineal red(?: a)?\b/g,   // E124, synthetic
+  // Turkey the country, not the bird
+  /\b(?:from|product of|origin:?|grown in|packed in) turkey\b/g,
+  /\b(?:apricots?|sultanas?|raisins?|currants?|hazelnuts?|figs?|oregano|bay leaves|lemons?|chickpeas|lentils|pistachios|cherries|tomato(?:es)?|peppers?|bulgur)\s*\([^)]*\bturkey\b[^)]*\)/g,
+  // additives whose plant origin is stated
+  new RegExp(`\\b${VEG_SOURCE}(?:[- ]based| derived| origin)?\\s+${UNCLEAR_ADDITIVE}`, "g"),
+  new RegExp(`\\b${UNCLEAR_ADDITIVE}\\s*[(\\[]\\s*(?:from\\s+)?${VEG_SOURCE}[^)\\]]*[)\\]]`, "g")
+];
 
 function scrub(text) {
   const blank = m => " ".repeat(m.length);   // same length, so highlight positions still line up
-  return text.toLowerCase()
-    .replace(/\bmay (also )?contain[^.;\n]*/g, blank)
-    .replace(FLAVOUR_PHRASE, blank)
-    .replace(/\b(coconut|oat|soya?|almond|rice|hazelnut|cashew|pea|hemp|plant[- ]based|vegan)[ -](milk|cream|butter|yog(h)?urt)\b/g, blank)
-    .replace(/\b(lait|latte|leche) (de|di) (coco|cocco|soja|soia|amande|mandorla|almendra|avoine|avena|riso|riz|arroz)\b/g, blank)
-    .replace(/\b(cocoa|cacao|peanut|shea|nut|sunflower|seed|apple)[ -]butter\b/g, blank)
-    .replace(/\bcream of tartar\b|\bbutter[ -]?beans?\b|\bmilk thistle\b|\bbeef tomato(es)?\b|\bcrab[ -]apples?\b|\bvegetable suet\b|\bsuet \(vegetable\)/g, blank);
+  let out = text.toLowerCase();
+  for (const rx of SCRUB.slice(0, 3)) out = out.replace(rx, blank);
+  out = out.replace(FLAVOUR_PHRASE, blank);
+  for (const rx of SCRUB.slice(3)) out = out.replace(rx, blank);
+  return out;
 }
 
 const NEGATED = /\b(not|isn't|aren't|un)\s*(suitable for (vegans?|vegetarians?)|vegan[- ]friendly|certified vegan)\b/g;
 
+// Verdict from a set of flags plus any vegetarian / vegan claim on the label
+function decide(flags, claimVeg, claimVegan, noData) {
+  const has = s => flags.some(f => f.status === s);
+  if (has("not_veg")) return "not_veg";
+  if (claimVegan) return has("veg_not_vegan") ? "veg_not_vegan" : "vegan";
+  if (claimVeg) return "veg_not_vegan";
+  // An open question about meat or rennet outranks "it has milk in it"
+  if (flags.some(f => f.status === "ambiguous" && !f.veganOnly)) return "ambiguous";
+  if (has("veg_not_vegan")) return "veg_not_vegan";
+  if (has("ambiguous")) return "ambiguous";
+  return noData ? "unknown" : "vegan";
+}
+
 function analyzeSingleSource(rec) {
   const flags = [];
+  const detailed = !rec.noData && (rec.ingredients || "").trim().length > 15;
+  const done = (veg, vegan) => ({ verdict: decide(flags, veg, vegan, rec.noData), flags, explicitlyVegetarian: veg, explicitlyVegan: vegan, hasDetailedIngredients: detailed });
+
   if (rec.curated) {
-    // The drinks list already carries a checked answer; its notes mention
-    // ingredients that are *absent*, so they must not be keyword-scanned
-    if (!rec.declaredVeg) flags.push({ code: "Finings", name: "Some versions aren't vegetarian", status: "not_veg", reason: rec.ingredients });
+    // The drinks list carries its own answer; its notes mention ingredients that are *absent*, so don't scan them
+    if (rec.depends) {
+      flags.push({ code: "Finings", name: "Depends on the version", status: "ambiguous", reason: rec.ingredients });
+      return done(false, false);
+    }
+    if (!rec.declaredVeg) flags.push({ code: "Finings", name: "Not vegetarian", status: "not_veg", reason: rec.ingredients });
     else if (!rec.declaredVegan) flags.push({ code: "Drink", name: "Not vegan", status: "veg_not_vegan", reason: rec.ingredients });
-    return finish(rec, flags, rec.declaredVeg, rec.declaredVegan);
+    return done(rec.declaredVeg, rec.declaredVegan);
   }
 
   const name = (rec.name || "").toLowerCase();
@@ -1239,28 +1710,30 @@ function analyzeSingleSource(rec) {
   const all = `${name} ${text}`;
   const claims = all.replace(NEGATED, " ");
 
-  const vegetarian = Boolean(rec.declaredVeg) || /\b(suitable for vegetarians|vegetarian society|vegetarian rennet|microbial rennet|non-animal rennet|vegetable rennet|fermentation-produced chymosin|fpc)\b/.test(claims);
   const vegan = Boolean(rec.declaredVegan) || /\b(suitable for vegans|vegan friendly|vegan-friendly|vegan society|certified vegan)\b/.test(claims);
+  const vegetarian = vegan || Boolean(rec.declaredVeg) || /\b(suitable for vegetarians|vegetarian society)\b/.test(claims);
+  const safeRennet = vegetarian || /\b(vegetarian rennet|microbial rennet|non-animal rennet|vegetable rennet|fermentation-produced chymosin|fpc|vegetarian (?:[\w-]+ ){0,3}cheese)\b/.test(claims);
 
   const escRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pdo = PDO_ANIMAL_RENNET_CHEESES.find(c => new RegExp(`(?:^|[^a-z0-9])${escRx(c)}(?:$|[^a-z0-9])`, "i").test(all));
-  if (pdo && !vegetarian && !vegan) {
+  if (pdo && !safeRennet) {
     flags.push({ code: "PDO / DOP", name: `Protected cheese (${pdo})`, status: "not_veg", reason: "Protected-origin cheeses of this kind are made with traditional animal rennet." });
   }
-  if (!vegetarian && !vegan && /\bpesto\b/.test(all) && /\b(parmigiano|parmesan|pecorino|grana padano)\b/.test(all)) {
+  if (!safeRennet && /\bpesto\b/.test(all) && /\b(parmigiano|parmesan|pecorino|grana padano)\b/.test(all)) {
     flags.push({ code: "Rennet", name: "Pesto with hard cheese", status: "not_veg", reason: "Parmigiano Reggiano, Grana Padano and Pecorino are usually made with animal rennet." });
   }
+  const scanned = text.replace(/\b(without|no|free from)\s+(isinglass|gelatine?|carmine|cochineal|e120)\b|\b(isinglass|gelatine?)[- ]free\b/g, " ");
   for (const rule of RULES_DATABASE) {
-    if (vegan && rule.status !== "not_veg") continue;
-    if (vegetarian && rule.id === "animal-rennet") continue;
-    const scanned = text.replace(/\b(without|no|free from)\s+(isinglass|gelatine?|carmine|cochineal|e120)\b|\b(isinglass|gelatine?)[- ]free\b/g, " ");
+    if (vegan && rule.status === "ambiguous") continue;       // a vegan claim answers "which source?"
+    if (safeRennet && (rule.id === "animal-rennet" || rule.id === "parmesan" || rule.id === "cheese-rennet")) continue;
+    if (rule.id === "cheese-rennet" && flags.some(f => f.status === "not_veg")) continue;
     if (rule.patterns.some(rx => rx.test(scanned))) flags.push(rule);
   }
-  if (/\b(rennet|caglio|présure|cuajo|podpuszczka|stremsel)\b/.test(all) && !vegetarian && !vegan && !flags.some(f => f.id === "animal-rennet" || f.code === "PDO / DOP")) {
+  if (/\b(rennet|caglio|présure|cuajo|podpuszczka|stremsel)\b/.test(all) && !safeRennet && !flags.some(f => f.id === "animal-rennet" || f.code === "PDO / DOP")) {
     flags.push({ code: "Rennet", name: "Rennet of unknown source", status: "ambiguous", reason: "The label says rennet without saying whether it is microbial or animal." });
   }
-  const drinkText = all.replace(/\b(wine|cider) vinegar\b|\bbitter (orange|chocolate|almond)s?\b/g, " ");
-  if (!flags.length && !vegetarian && !vegan && /\b(wine|vino|vin|bier|beer|lager|ale|bitter|stout|cider|cidre|prosecco|champagne|perry)\b/.test(drinkText)) {
+  const drinkText = all.replace(/\b(wine|cider) vinegar\b|\bbitter (orange|chocolate|almond)s?\b|\b(ginger|root) (beer|ale)\b/g, " ");
+  if (!flags.length && !vegetarian && /\b(wine|vino|vin|bier|beer|lager|ale|bitter|stout|cider|cidre|prosecco|champagne|perry)\b/.test(drinkText)) {
     flags.push({ code: "Finings", name: "Drink finings not stated", status: "ambiguous", reason: "Breweries and wineries don't have to list fining agents such as isinglass, gelatine, egg or casein." });
   }
   if (rec.nonVeg && !flags.some(f => f.status === "not_veg")) {
@@ -1273,25 +1746,13 @@ function analyzeSingleSource(rec) {
   } else if (!vegan && !rec.noData && rec.lc && rec.lc !== "en" && !LC_LANG[rec.lc]) {
     flags.push({ code: "Language", name: "Language we can't read", status: "ambiguous", reason: "Check the pack: these ingredients are in a language the checker doesn't support." });
   }
-  const hadFlavouring = !vegetarian && !vegan && FLAVOUR_PHRASE.test(raw) && !flags.some(f => f.status === "not_veg");
-  if (hadFlavouring) {
-    flags.push({ code: "Flavouring", name: "Contains flavouring / seasoning", status: "ambiguous", reason: "Flavourings named after meat, dairy, or honey aren't automatically animal-derived, though some flavourings can be. Check the label for a V or Ve mark." });
+  if (!vegetarian && HAS_FLAVOUR_PHRASE.test(raw) && !flags.some(f => f.status === "not_veg")) {
+    flags.push({ code: "Flavouring", name: "Contains flavouring / seasoning", status: "ambiguous", reason: "Flavourings named after meat, dairy, or honey aren't automatically animal-derived, though some can be. Check the label for a V or Ve mark." });
   }
   if (rec.poorScan) {
     flags.push({ code: "Photo", name: "The photo was hard to read", status: "ambiguous", reason: "Some words may be wrong or missing. Retake it closer and in better light." });
   }
-  return finish(rec, flags, vegetarian, vegan);
-}
-
-function finish(rec, flags, explicitlyVegetarian, explicitlyVegan) {
-  const has = s => flags.some(f => f.status === s);
-  let verdict = "vegan";
-  if (has("not_veg")) verdict = "not_veg";
-  else if (has("veg_not_vegan")) verdict = "veg_not_vegan";
-  else if (has("ambiguous")) verdict = "ambiguous";
-  else if (explicitlyVegetarian && !explicitlyVegan) verdict = "veg_not_vegan";
-  else if (rec.noData && !explicitlyVegan) verdict = "unknown";
-  return { verdict, flags, explicitlyVegetarian, explicitlyVegan, hasDetailedIngredients: !rec.noData && (rec.ingredients || "").trim().length > 15 };
+  return done(vegetarian, vegan);
 }
 
 function computeCrossReferencedVerdict(records) {
@@ -1299,57 +1760,76 @@ function computeCrossReferencedVerdict(records) {
   const evaluated = all.filter(e => e.verdict !== "unknown");
   if (!evaluated.length) return { overallVerdict: "unknown", mergedFlags: [], evaluated: all, conflicts: [] };
 
-  const mergedFlags = [...new Map(evaluated.flatMap(e => e.flags).map(f => [`${f.code}|${f.name}`, f])).values()];
+  // Weaker evidence (a US recipe, or a match by name) only decides when there is nothing better
+  let primary = evaluated;
+  const exact = primary.filter(e => !e.nameMatch);
+  if (exact.some(e => e.hasDetailedIngredients || e.curated)) primary = exact;
+  const local = primary.filter(e => !e.us);
+  if (local.some(e => e.hasDetailedIngredients)) primary = local;
+  const sideline = evaluated.filter(e => !primary.includes(e));
+
+  const claimVegan = primary.some(e => e.explicitlyVegan);
+  const claimVeg = primary.some(e => e.explicitlyVegetarian);
+  let mergedFlags = [...new Map(primary.flatMap(e => e.flags).map(f => [`${f.code}|${f.name}`, f])).values()];
+  if (claimVegan) mergedFlags = mergedFlags.filter(f => f.status !== "ambiguous");
+  let overallVerdict = decide(mergedFlags, claimVeg, claimVegan, false);
+  if (overallVerdict === "vegan" && primary.every(e => e.nameMatch)) {
+    overallVerdict = "ambiguous";
+    mergedFlags.push({ code: "Match", name: "Found by name only", status: "ambiguous", reason: "No database had ingredients for this exact barcode. These come from a product with the same name." });
+  }
+
   const conflicts = [];
-  const anyNotVeg = evaluated.some(e => e.verdict === "not_veg");
-  const anyDairyOrEgg = evaluated.some(e => e.verdict === "veg_not_vegan");
-  const bad = evaluated.find(e => e.verdict === "not_veg");
-  const ok = evaluated.find(e => e.verdict === "vegan" || e.verdict === "veg_not_vegan");
-  const veg = evaluated.find(e => e.verdict === "vegan");
-  const dairy = evaluated.find(e => e.verdict === "veg_not_vegan");
+  const bad = primary.find(e => e.verdict === "not_veg");
+  const ok = primary.find(e => e.verdict === "vegan" || e.verdict === "veg_not_vegan");
+  const veg = primary.find(e => e.verdict === "vegan");
+  const dairy = primary.find(e => e.verdict === "veg_not_vegan" && e.flags.some(f => f.status === "veg_not_vegan"));
   if (bad && ok) conflicts.push(`Sources disagree. ${bad.source} flags something non-vegetarian, but ${ok.source} doesn't.`);
   else if (dairy && veg) conflicts.push(`Sources disagree. ${dairy.source} says it isn't vegan, but ${veg.source} doesn't.`);
+  const differs = sideline.find(e => e.verdict === "not_veg" && overallVerdict !== "not_veg");
+  if (differs) conflicts.push(`${differs.source} lists something non-vegetarian. It may be a different recipe or product, so check the pack.`);
 
-  const ambiguous = mergedFlags.some(f => f.status === "ambiguous");
-  const anyExplicitVeg = evaluated.some(e => e.explicitlyVegetarian);
-  const anyExplicitVegan = evaluated.some(e => e.explicitlyVegan);
-  const detailed = evaluated.some(e => e.hasDetailedIngredients);
+  const anyNotVeg = overallVerdict === "not_veg";
+  const anyDairyOrEgg = mergedFlags.some(f => f.status === "veg_not_vegan");
+  const ambiguous = overallVerdict === "ambiguous";
+  const detailed = primary.some(e => e.hasDetailedIngredients);
   const detailedCount = evaluated.filter(e => e.hasDetailedIngredients).length;
-  const agree = evaluated.length >= 2 && !conflicts.length;
-  const independentSources = new Set(evaluated.map(e => e.source).filter(Boolean)).size;
+  // Two copies of the same ingredient list are one piece of evidence, not two
+  const independentSources = new Set(evaluated.map(e => norm(e.hasDetailedIngredients ? e.ingredients : e.source))).size;
+  const agree = independentSources >= 2 && !conflicts.length;
   const coverage = (detailed ? 8 : 0) + Math.min(6, Math.max(0, independentSources - 1) * 3) + (agree ? 3 : 0);
   const clamp = n => Math.min(95, Math.max(1, Math.round(n)));
 
   let vegCertainty, veganCertainty;
   if (anyNotVeg) vegCertainty = conflicts.length ? 18 : 2;
   else if (ambiguous) vegCertainty = agree ? 64 : 48;
-  else vegCertainty = clamp(66 + (anyExplicitVeg || anyExplicitVegan ? 12 : 0) + coverage - (conflicts.length ? 24 : 0));
+  else vegCertainty = clamp(66 + (claimVeg || claimVegan ? 12 : 0) + coverage - (conflicts.length ? 24 : 0));
 
   if (anyNotVeg) veganCertainty = conflicts.length ? 12 : 1;
   else if (anyDairyOrEgg) veganCertainty = conflicts.length ? 14 : 2;
   else if (ambiguous) veganCertainty = agree ? 58 : 42;
-  else veganCertainty = clamp(62 + (anyExplicitVegan ? 15 : anyExplicitVeg ? -10 : 0) + coverage - (conflicts.length ? 26 : 0));
+  else veganCertainty = clamp(62 + (claimVegan ? 15 : claimVeg ? -10 : 0) + coverage - (conflicts.length ? 26 : 0));
 
-  let overallVerdict = "vegan";
-  if (anyNotVeg) overallVerdict = "not_veg";
-  else if (anyDairyOrEgg) overallVerdict = "veg_not_vegan";
-  else if (ambiguous) overallVerdict = "ambiguous";
-  else if (anyExplicitVeg && !anyExplicitVegan) overallVerdict = "veg_not_vegan";
-
-  return { overallVerdict, mergedFlags, evaluated, conflicts, vegCertainty, veganCertainty, detailedCount, independentSources, hasDetailedIngredients: detailed };
+  return { overallVerdict, mergedFlags, evaluated, conflicts, vegCertainty, veganCertainty, detailedCount, independentSources, hasDetailedIngredients: detailed, notVegan: anyNotVeg || anyDairyOrEgg };
 }
 
 // ===== PRODUCT SOURCES =====
 function parseOffProduct(p, code, source) {
   const name = p.product_name_en || p.product_name || `Product ${code}`;
   const english = (p.ingredients_text_en || "").trim();
-  const base = english || (p.ingredients_text || "").trim();
+  let base = english || (p.ingredients_text || "").trim();
+  let lc = english ? "en" : p.lang || "";
+  // Some products only have their list under another language's field
+  if (!base) for (const c of Object.values(LANG_CODES)) {
+    const t = (p[`ingredients_text_${c}`] || "").trim();
+    if (t) { base = t; lc = c; break; }
+  }
   const labels = p.labels_tags || [];
   const analysis = p.ingredients_analysis_tags || [];
+  const brands = Array.isArray(p.brands) ? p.brands[0] : String(p.brands || "").split(",")[0];
   // Exact tag matches only: "en:vegan-status-unknown" must never count as vegan
   const rec = {
-    name, source, code, brand: String(p.brands || "").split(",")[0].trim(),
-    lc: english ? "en" : p.lang || "", drink: isDrink(p),
+    name, source, code, brand: String(brands || "").trim(),
+    lc, drink: isDrink(p),
     ingredients: base || "No ingredient list on file.", noData: !base,
     declaredVegan: labels.includes("en:vegan"),
     declaredVeg: labels.includes("en:vegetarian"),
@@ -1361,30 +1841,71 @@ function parseOffProduct(p, code, source) {
 }
 const OFF_FIELDS = "code,product_name,product_name_en,brands,lang,ingredients_text,ingredients_text_en,labels_tags,ingredients_analysis_tags,categories_tags";
 const isDrink = p => (p.categories_tags || []).some(t => /en:(beverages|alcoholic-beverages)\b/.test(t));
-
-async function fetchFacts(host, code, source) {
-  const data = await getJSON(`https://${host}/api/v2/product/${code}.json?fields=${OFF_FIELDS}`);
-  if (data.status !== 1 || !data.product) return null;
-  return parseOffProduct(data.product, code, source);
-}
-
-// The UK site first, then the worldwide one if it is down or thin
-async function offSearch(q) {
-  const found = [];
-  let answered = false;
-  for (const host of ["uk", "world"]) {
-    try {
-      const data = await getJSON(`https://${host}.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=${OFF_FIELDS}`, 8000);
-      answered = true;
-      found.push(...(data.products || []));
-    } catch (_) {}
-    if (found.length >= 10) break;
-  }
-  if (!answered) throw new Error("unavailable");
-  return found.map(p => parseOffProduct(p, p.code || "", "Open Food Facts")).filter(Boolean);
-}
-
 const titleCase = t => String(t || "").toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+const bare = c => String(c || "").replace(/\D/g, "").replace(/^0+/, "");
+
+// A database that keeps failing (blocked, down or rate limited) is skipped for a while, so it can't slow things down
+const health = new Map();
+const available = id => (health.get(id)?.until || 0) < Date.now();
+async function ask(id, url, ms = 6000) {
+  if (!available(id)) throw new Error("paused");
+  // The main barcode databases get one quick retry after a timeout or dropped connection
+  const core = FACTS.some(f => f[0] === id);
+  let err;
+  for (let attempt = 0; attempt < (core ? 2 : 1); attempt++) {
+    try {
+      const data = await getJSON(url, attempt ? Math.min(ms, 4500) : ms);
+      health.delete(id);
+      return data;
+    } catch (e) {
+      err = e;
+      if (e.status || navigator.onLine === false) break;   // a real refusal, or no signal at all: a retry won't help
+    }
+  }
+  if (navigator.onLine !== false) {
+    const h = health.get(id) || { fails: 0, until: 0 };
+    h.fails++;
+    // The main barcode databases are never benched for long: a weak signal shouldn't switch them off
+    if (err.status === 429 || err.status === 402) h.until = Date.now() + (core ? 60e3 : 60 * 60e3);
+    else if (h.fails >= 2) h.until = Date.now() + (core ? 30e3 : 5 * 60e3);
+    health.set(id, h);
+  }
+  throw err;
+}
+
+// --- Open Food Facts family (no key) ---
+const FACTS = [
+  ["off", "world.openfoodfacts.org", "Open Food Facts"],
+  ["opf", "world.openproductsfacts.org", "Open Products Facts"],
+  ["obf", "world.openbeautyfacts.org", "Open Beauty Facts"],
+  ["opff", "world.openpetfoodfacts.org", "Open Pet Food Facts"]
+];
+// Other spellings of the same product code (UPC-A vs EAN-13, a case code vs the item inside), tried only after a miss
+function gtinCheckDigit(body) {
+  return (10 - ([...body].reverse().reduce((t, d, i) => t + Number(d) * (i % 2 ? 1 : 3), 0) % 10)) % 10;
+}
+function barcodeVariants(code) {
+  const out = [code];
+  const add = c => { if (/^(\d{8}|\d{12,14})$/.test(c) && !out.includes(c)) out.push(c); };
+  if (code.length === 13 && code[0] === "0") add(code.slice(1));
+  if (code.length === 12) add("0" + code);
+  if (code.length === 14) {
+    const body = code.slice(1, 13), inner = body + gtinCheckDigit(body);
+    add(inner);
+    if (inner[0] === "0") add(inner.slice(1));
+  }
+  return out;
+}
+const OFF_PRODUCT_FIELDS = `${OFF_FIELDS},${Object.values(LANG_CODES).map(c => `ingredients_text_${c}`).join(",")}`;
+async function factsByBarcode([id, host, label], code) {
+  for (const c of barcodeVariants(code)) {
+    const data = await ask(id, `https://${host}/api/v2/product/${c}.json?fields=${OFF_PRODUCT_FIELDS}`);
+    if (data.status === 1 && data.product) return parseOffProduct(data.product, c, label);
+  }
+  return null;
+}
+
+// --- USDA FoodData Central (US labels) ---
 function usdaRecord(f) {
   const text = (f.ingredients || "").trim();
   return {
@@ -1396,32 +1917,234 @@ function usdaRecord(f) {
 }
 async function usdaSearch(query, size) {
   const key = store.get("vb_usda_key", "") || "DEMO_KEY";
-  const data = await getJSON(`https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(key)}&query=${encodeURIComponent(query)}&dataType=Branded&pageSize=${size}`, 6000);
+  const data = await ask("usda", `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(key)}&query=${encodeURIComponent(query)}&dataType=Branded&pageSize=${size}`, 7000);
   return data.foods || [];
 }
-const bare = c => String(c || "").replace(/^0+/, "");
 async function usdaByBarcode(code) {
   const hit = (await usdaSearch(code, 5)).find(f => bare(f.gtinUpc) === bare(code));
   return hit ? usdaRecord(hit) : null;
 }
-// US data only helps for North American barcodes, or when nothing else has ingredients
-const wantsUsda = (code, haveIngredients) => !haveIngredients || code.length === 12 || (code.length === 13 && code[0] === "0");
+
+// --- NIH Dietary Supplement Label Database (US supplements) ---
+const DSLD = "https://api.ods.od.nih.gov/dsld/v9";
+function dsldStub(hit) {
+  const x = hit._source || {};
+  return { name: x.fullName || "Supplement", brand: x.brandName || "", code: "", dsldId: hit._id,
+    source: "NIH supplement labels (US)", us: true, lc: "en", ingredients: "No ingredient list on file.", noData: true };
+}
+async function dsldLabel(id, code = "") {
+  const x = await ask("dsld", `${DSLD}/label/${encodeURIComponent(id)}`, 7000);
+  if (code && bare(x.upcSku) !== bare(code)) return null;
+  const names = [];
+  const walk = rows => (rows || []).forEach(r => { if (r?.name) names.push(r.name); walk(r?.nestedRows); });
+  walk(x.ingredientRows);
+  const other = x.otheringredients || x.otherIngredients;
+  walk(other?.ingredients);
+  if (!names.length && other?.text) names.push(other.text);
+  return { name: x.fullName || "Supplement", brand: x.brandName || "", code: bare(x.upcSku), source: "NIH supplement labels (US)", us: true, lc: "en",
+    ingredients: names.join(", ") || "No ingredient list on file.", noData: !names.length };
+}
+async function dsldByBarcode(code) {
+  // DSLD stores UPCs as printed, "0 33674 13941 7"
+  const upc = bare(code).padStart(12, "0");
+  if (upc.length !== 12) return null;
+  const spaced = `${upc[0]} ${upc.slice(1, 6)} ${upc.slice(6, 11)} ${upc[11]}`;
+  const data = await ask("dsld", `${DSLD}/search-filter?q=${encodeURIComponent(`"${spaced}"`)}&size=3`, 7000);
+  const hit = data.hits?.[0];
+  return hit ? dsldLabel(hit._id, code) : null;
+}
+
+// --- Optional databases that need the user's own free key ---
+function spoonRecord(x, code) {
+  if (!x?.title) return null;
+  const text = x.ingredientList || (x.ingredients || []).map(i => i.name).join(", ");
+  return { name: x.title, brand: x.brand || "", code, source: "Spoonacular", us: true, lc: "en",
+    ingredients: text || "No ingredient list on file.", noData: !text };
+}
+async function spoonByBarcode(code) {
+  const key = store.get("vb_spoon_key", "");
+  if (!key) return null;
+  return spoonRecord(await ask("spoon", `https://api.spoonacular.com/food/products/upc/${code}?apiKey=${encodeURIComponent(key)}`), code);
+}
+async function spoonProduct(id) {
+  const key = store.get("vb_spoon_key", "");
+  if (!key) return null;
+  return spoonRecord(await ask("spoon", `https://api.spoonacular.com/food/products/${encodeURIComponent(id)}?apiKey=${encodeURIComponent(key)}`), "");
+}
+function edamamRecord(f, code = "") {
+  const text = f.foodContentsLabel || "";
+  return { name: titleCase(f.label), brand: f.brand || "", code, source: "Edamam", us: true, lc: "en",
+    ingredients: text.replace(/;/g, ",") || "No ingredient list on file.", noData: !text };
+}
+async function edamamByBarcode(code) {
+  const id = store.get("vb_edamam_id", ""), key = store.get("vb_edamam_key", "");
+  if (!id || !key) return null;
+  const data = await ask("edamam", `https://api.edamam.com/api/food-database/v2/parser?app_id=${encodeURIComponent(id)}&app_key=${encodeURIComponent(key)}&upc=${code}`);
+  const f = data.hints?.[0]?.food;
+  return f ? edamamRecord(f, code) : null;
+}
+async function upcItemName(code) {
+  const item = (await ask("upc", `https://api.upcitemdb.com/prod/trial/lookup?upc=${code}`, 3000)).items?.[0];
+  return item?.title ? { name: item.title, brand: item.brand || "", code, ingredients: "No ingredient list on file.", noData: true, source: "UPCitemdb" } : null;
+}
+
+// --- Name search ---
+const offList = (list, source = "Open Food Facts") => (list || []).map(p => parseOffProduct(p, p.code || "", source)).filter(Boolean);
+const wordsOnly = q => q.replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
+
+// --- UK shops ---
+// Shop own-brand products are filed under the shop's name (brand or store), not in the product title. A search that
+// names a shop therefore also runs as a brand/store filter. Tags are Open Food Facts brand tags; wrong ones just match nothing.
+const RETAILERS = [
+  { name: "Waitrose", re: /\bwaitrose(?: (?:and|&) partners)?\b|\bduchy organic\b/, brand: "waitrose",
+    tags: ["waitrose", "waitrose-partners", "waitrose-and-partners", "essential-waitrose", "waitrose-no-1", "duchy-organic", "waitrose-love-life", "love-life", "waitrose-cooks-ingredients"],
+    link: q => `https://www.waitrose.com/ecom/shop/search?&searchTerm=${q}` },
+  { name: "Tesco", re: /\btesco\b/, brand: "tesco",
+    tags: ["tesco", "tesco-finest", "tesco-free-from", "tesco-plant-chef", "plant-chef", "tesco-organic", "tesco-everyday-value", "tesco-wholesome"],
+    link: q => `https://www.tesco.com/groceries/en-GB/search?query=${q}` },
+  { name: "Sainsbury's", re: /\bsainsburys?\b/, brand: "sainsbury-s",
+    tags: ["sainsbury-s", "by-sainsbury-s", "taste-the-difference", "sainsbury-s-taste-the-difference", "sainsbury-s-free-from", "sainsbury-s-deliciously-free-from", "sainsbury-s-organic"],
+    link: q => `https://www.sainsburys.co.uk/gol-ui/SearchResults/${q}` },
+  { name: "M&S", re: /\bm ?& ?s\b|\bm and s\b|\bmarks ?(?:&|and)? ?spencer\b/, brand: "marks-spencer",
+    tags: ["marks-spencer", "marks-and-spencer", "m-s", "m-s-food", "m-s-plant-kitchen", "plant-kitchen", "m-s-collection", "m-s-count-on-us"],
+    link: q => `https://www.marksandspencer.com/search?searchTerm=${q}` },
+  { name: "Ocado", re: /\bocado\b/, brand: "ocado", tags: ["ocado", "ocado-organic", "ocado-own-range"],
+    link: q => `https://www.ocado.com/search?entry=${q}` },
+  { name: "Asda", re: /\basda\b/, brand: "asda",
+    tags: ["asda", "asda-extra-special", "extra-special", "just-essentials", "asda-good-for-you", "asda-plant-based", "asda-free-from", "asda-organic"],
+    link: q => `https://groceries.asda.com/search/${q}` },
+  { name: "Morrisons", re: /\bmorrisons?\b/, brand: "morrisons",
+    tags: ["morrisons", "morrisons-the-best", "the-best", "morrisons-market-street", "market-street", "morrisons-savers", "morrisons-free-from", "morrisons-organic"],
+    link: q => `https://groceries.morrisons.com/search?entry=${q}` },
+  { name: "Aldi", re: /\baldi\b/, brand: "aldi", tags: ["aldi", "specially-selected", "aldi-specially-selected", "mamia", "nature-s-pick"] },
+  { name: "Lidl", re: /\blidl\b/, brand: "lidl", tags: ["lidl", "deluxe", "lidl-deluxe", "milbona", "vemondo", "freeway"] },
+  { name: "Co-op", re: /\bco-?op(?:erative)?\b|\bthe co operative\b/, brand: "co-op", tags: ["co-op", "coop", "the-co-operative", "co-operative", "co-op-irresistible", "irresistible"] },
+  { name: "Iceland", re: /\biceland\b/, brand: "iceland", tags: ["iceland", "iceland-luxury"] }
+];
+// "Waitrose houmous" -> the shop and the product words left over ("houmous")
+function parseRetailer(q) {
+  const t = String(q || "").toLowerCase().replace(/[\u2019']/g, "");   // sainsbury's -> sainsburys
+  for (const shop of RETAILERS) if (shop.re.test(t)) return { shop, rest: wordsOnly(t.replace(shop.re, " ")) };
+  return null;
+}
+function shopLinks(text, first = null) {
+  const q = encodeURIComponent(String(text).trim());
+  return RETAILERS.filter(r => r.link).sort((a, b) => (b === first) - (a === first)).map(r => [r.name, r.link(q)]);
+}
+function renderShopLinks(text, first = null) {
+  const box = $("shopLinks");
+  box.hidden = !text;
+  if (!text) { box.replaceChildren(); return; }
+  box.replaceChildren(
+    el("p", { className: "hint", textContent: "Not listed, or no ingredients? Open the shop's own page, copy the ingredients, then paste them under Paste ingredients." }),
+    el("div", { className: "chips" }, ...shopLinks(text, first).map(([textContent, href]) => el("a", { textContent, href, target: "_blank", rel: "noopener" })))
+  );
+}
+const salSearch = (id, query) => ask(id, `https://search.openfoodfacts.org/search?q=${encodeURIComponent(query)}&page_size=30&fields=${OFF_FIELDS}`, 7000).then(d => offList(d.hits));
+// The other Open ... Facts sites only have the older search (and OFF allows about 10 searches a minute, so these run only as a second wave)
+const legacySearch = (id, host, label) => async q =>
+  offList((await ask(id, `https://${host}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=15&fields=${OFF_FIELDS}`, 7000)).products, label);
+const SEARCHERS = {
+  // New Open Food Facts search service
+  sal: q => salSearch("sal", wordsOnly(q)),
+  // The same service, limited to products sold in the UK, so British recipes come first
+  salUK: q => salSearch("salUK", `(${wordsOnly(q)}) AND countries_tags:"en:united-kingdom"`),
+  // When the search names a shop: own-brand lines are filed under the shop's brand or store, not in the product title.
+  // Brand and store filters run as separate requests so one unsupported field can't switch off the other.
+  salShop: async q => {
+    const hit = parseRetailer(q);
+    if (!hit) return [];
+    const filter = hit.shop.tags.map(t => `brands_tags:"${t}"`).join(" OR ");
+    return salSearch("salShop", hit.rest ? `(${hit.rest}) AND (${filter})` : `(${filter})`);
+  },
+  salStore: async q => {
+    const hit = parseRetailer(q);
+    if (!hit) return [];
+    const filter = `stores_tags:"${hit.shop.brand}"`;
+    return salSearch("salStore", hit.rest ? `(${hit.rest}) AND ${filter}` : filter);
+  },
+  offShop: async q => {
+    const hit = parseRetailer(q);
+    if (!hit) return [];
+    const terms = hit.rest ? `search_terms=${encodeURIComponent(hit.rest)}&` : "";
+    return offList((await ask("offShop", `https://world.openfoodfacts.org/cgi/search.pl?${terms}tagtype_0=brands&tag_contains_0=contains&tag_0=${encodeURIComponent(hit.shop.brand)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=${OFF_FIELDS}`, 7000)).products);
+  },
+  // Any one of the words, for when the exact wording finds nothing (results are ranked by how many words they match)
+  salAny: q => salSearch("salAny", `(${wordsOnly(q).split(" ").join(" OR ")})`),
+  // Older search, often refuses visitors who aren't signed in
+  offs: async q => offList((await ask("offs", `https://uk.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&sort_by=unique_scans_n&fields=${OFF_FIELDS}`, 7000)).products),
+  opfs: legacySearch("opfs", "world.openproductsfacts.org", "Open Products Facts"),
+  obfs: legacySearch("obfs", "world.openbeautyfacts.org", "Open Beauty Facts"),
+  opffs: legacySearch("opffs", "world.openpetfoodfacts.org", "Open Pet Food Facts"),
+  // Names and barcodes only; ingredients are fetched by barcode on tap. The free tier allows 100 requests a day
+  upcs: async q => ((await ask("upcs", `https://api.upcitemdb.com/prod/trial/search?s=${encodeURIComponent(q)}&match_mode=0&type=product`, 5000)).items || [])
+    .filter(i => i.title && (i.ean || i.upc))
+    .map(i => ({ name: i.title, brand: i.brand || "", code: i.ean || i.upc, source: "UPCitemdb", noData: true, ingredients: "No ingredient list on file." }))
+    .filter(r => relevance(q, r) >= .5),
+  // Optional: need the user's own free keys
+  spoon: async q => {
+    const key = store.get("vb_spoon_key", "");
+    const data = await ask("spoon", `https://api.spoonacular.com/food/products/search?query=${encodeURIComponent(q)}&number=8&apiKey=${encodeURIComponent(key)}`, 6000);
+    return (data.products || []).filter(p => p.title && p.id)
+      .map(p => ({ name: p.title, brand: "", code: "", spoonId: p.id, source: "Spoonacular", us: true, lc: "en", noData: true, ingredients: "No ingredient list on file." }))
+      .filter(r => relevance(q, r) >= .5);
+  },
+  edamam: async q => {
+    const id = store.get("vb_edamam_id", ""), key = store.get("vb_edamam_key", "");
+    const data = await ask("edamam", `https://api.edamam.com/api/food-database/v2/parser?app_id=${encodeURIComponent(id)}&app_key=${encodeURIComponent(key)}&ingr=${encodeURIComponent(q)}&category=packaged-foods`, 6000);
+    return (data.hints || []).map(h => h.food).filter(f => f?.label && f.foodContentsLabel).map(f => edamamRecord(f));
+  },
+  // Open Prices knows names and barcodes; ingredients are fetched by barcode on tap
+  prices: async q => {
+    const word = q.split(/\s+/).sort((a, b) => b.length - a.length)[0];
+    const data = await ask("prices", `https://prices.openfoodfacts.org/api/v1/products?product_name__like=${encodeURIComponent(word)}&order_by=-unique_scans_n&size=30`, 6000);
+    return (data.items || []).filter(p => p.product_name && p.code).map(p => ({ name: p.product_name, brand: String(p.brands || "").split(",")[0], code: p.code,
+      source: "Open Prices", noData: true, ingredients: "No ingredient list on file." })).filter(r => relevance(q, r) >= .5);
+  },
+  usda: async q => (await usdaSearch(q, 15)).map(usdaRecord),
+  dsld: async q => ((await ask("dsld", `${DSLD}/search-filter?q=${encodeURIComponent(q)}&size=8`, 7000)).hits || []).map(dsldStub).filter(r => relevance(q, r) === 1)
+};
+// Every database is asked at once; these wait for a second round only if the first finds few products
+const WAVE_1 = ["sal", "salUK", "offs", "prices", "usda", "dsld"];
+const WAVE_2 = ["opfs", "obfs", "opffs", "upcs", "spoon", "edamam"];
+const SHOP_WAVE = ["salShop", "salStore", "offShop"];     // added to the first round only when the search names a shop
+const SEARCH_NAMES = { sal: "Open Food Facts", salUK: "Open Food Facts (UK)", salShop: "Open Food Facts (shop brands)", salStore: "Open Food Facts (shop stores)",
+  offShop: "Open Food Facts (classic, shop brand)", salAny: "Open Food Facts (any word)", offs: "Open Food Facts (classic search)", prices: "Open Prices",
+  usda: "USDA", dsld: "NIH supplements", opfs: "Open Products Facts", obfs: "Open Beauty Facts", opffs: "Open Pet Food Facts",
+  upcs: "UPCitemdb", spoon: "Spoonacular", edamam: "Edamam" };
+const KEYED = { spoon: () => Boolean(store.get("vb_spoon_key", "")), edamam: () => Boolean(store.get("vb_edamam_id", "") && store.get("vb_edamam_key", "")) };
+const usable = id => available(id) && (!KEYED[id] || KEYED[id]());
+// A looser wording for when the full search finds little: drop the last word, or keep the longest of two
+function relaxedQuery(q) {
+  const w = wordsOnly(q).split(" ").filter(Boolean);
+  if (w.length >= 3) return w.slice(0, -1).join(" ");
+  if (w.length === 2) return [...w].sort((a, b) => b.length - a.length)[0];
+  return "";
+}
+
+// US data is worth asking for straight away only for North American barcodes
+const northAmerican = code => code.length === 12 || (code.length === 13 && code[0] === "0");
 
 // ===== LOOKUPS (show what we have at once, then add to it) =====
 let session = 0;          // bumps on every new check, so late replies are ignored
 let current = null;
 const DAY = 864e5;
+const CACHE_KEY = "vb_cache_v2";
 
 function startCheck(key, code = null) {
-  current = { id: ++session, key, code, records: [], pending: 0, shown: false };
+  current = { id: ++session, key, code, records: [], pending: 0, shown: false, answered: 0, failed: false };
   return current;
 }
 const live = s => s === current && s.id === session;
 
 function addRecord(s, rec) {
   if (!rec || !live(s)) return;
+  // Two name searches can find the same product: show it once
+  if (rec.nameMatch && s.records.some(r => r.nameMatch && r.source === rec.source && norm(r.ingredients) === norm(rec.ingredients))) return;
   const translate = prepareTranslation(rec);
-  s.records.push(rec);
+  // A fresh answer from the same database replaces the cached one
+  const at = s.records.findIndex(r => r.source === rec.source && !r.nameMatch && !rec.nameMatch);
+  if (at >= 0) s.records[at] = rec; else s.records.push(rec);
   show(s);
   if (translate) track(s, translate());
 }
@@ -1436,67 +2159,84 @@ function prepareTranslation(rec) {
 }
 
 // Run background work, refreshing the sheet when each piece lands
-function track(s, promise) {
+function track(s, promise, label = "") {
   s.pending++;
-  return promise.catch(() => { s.failed = true; }).finally(() => {
+  if (label) (s.asked ||= new Set()).add(label);
+  return promise.catch(err => {
+    if (err?.message !== "paused") { s.failed = true; if (label) (s.errored ||= new Set()).add(label); }
+    else if (label) (s.skipped ||= new Set()).add(label);
+  }).finally(() => {
     s.pending--;
     if (live(s) && s.shown) show(s);
   });
 }
 
-async function lookupBarcode(raw, forceRefresh = false) {
+// The drinks list adds its note unless the name says this is a honey, cream or milk version
+function drinkFor(rec) {
+  const label = `${rec.brand || ""} ${rec.name || ""}`;
+  const hit = findDrink(label);
+  if (hit && hit.declaredVegan && /\b(honey|cream|milk)\b/i.test(label)) return null;
+  return hit;
+}
+
+const hasIngredients = s => s.records.some(r => !r.noData && !r.curated);
+
+async function lookupBarcode(raw, forceRefresh = false, seed = null) {
   const code = String(raw || "").replace(/\D/g, "");
   if (code.length < 6) { toast("That barcode looks too short. Check the digits."); return; }
   if (code.length > 14) { toast("That barcode is too long. Check the digits and try again."); return; }
   const s = startCheck(code, code);
+  s.pending++;            // hold the "still checking" note while sources are added
 
-  const local = [];
-  if (VERIFIED_UK_RECORDS[code]) local.push({ ...VERIFIED_UK_RECORDS[code], source: "Built-in food list" });
+  if (VERIFIED_UK_RECORDS[code] && realCode(code)) addRecord(s, { ...VERIFIED_UK_RECORDS[code], source: "Built-in food notes" });
+  addRecord(s, findUkRetail("", code));
   const savedRecords = store.get("vb_custom_barcodes", {});
   const saved = savedRecords && typeof savedRecords === "object" ? savedRecords[code] : null;
-  if (saved) local.push({ ...saved, source: "Your saved ingredients" });
-  const drink = findDrink("", code);
-  if (drink) local.push(drink);
+  if (saved) addRecord(s, { ...saved, source: "Your saved ingredients" });
+  addRecord(s, findDrink("", code));
+  if (seed) addRecord(s, { ...seed });
 
-  const cache = store.get("vb_cache_v1", {});
-  const cached = !forceRefresh && cache[code] && Date.now() - cache[code].at < DAY ? cache[code].records : null;
+  // Cached answers show at once; anything older than a day is re-checked behind them
+  const cache = store.get(CACHE_KEY, {});
+  const hit = !forceRefresh && cache[code] && Date.now() - cache[code].at < 30 * DAY ? cache[code] : null;
+  if (hit) hit.records.forEach(r => addRecord(s, { ...r }));
+  const fresh = hit && Date.now() - hit.at < DAY;
 
-  if (!local.length && !cached) toast("Checking the product", true);
-  s.pending++;            // hold the "still checking" note while sources are added
-  local.forEach(r => addRecord(s, r));
-
-  if (cached) {
-    cached.forEach(r => addRecord(s, { ...r }));
-  } else {
+  if (!fresh) {
+    if (!s.records.length) toast("Checking the product", true);
     const remote = [];
-    const source = (host, label) => track(s, fetchFacts(host, code, label).then(rec => {
+    let coreFailed = false;
+    const run = (job, label = "") => track(s, job.then(rec => {
+      s.answered++;
       if (!rec) return;
       remote.push({ ...rec });
       addRecord(s, rec);
-      if (!drink && rec.drink) addRecord(s, findDrink(`${rec.brand} ${rec.name}`));
-    }));
-    await Promise.all([
-      source("world.openfoodfacts.org", "Open Food Facts"),
-      source("world.openproductsfacts.org", "Open Products Facts")
-    ]);
-    if (live(s) && wantsUsda(code, s.records.some(r => !r.noData))) {
-      // A rate limit here says nothing about the user's signal, so failures stay quiet
-      const rec = await usdaByBarcode(code).catch(() => null);
-      if (rec) { remote.push({ ...rec }); addRecord(s, rec); }
-    }
-    if (remote.length) {
-      cache[code] = { at: Date.now(), records: remote };
-      const newest = Object.entries(cache).sort((a, b) => b[1].at - a[1].at).slice(0, 40);
-      store.set("vb_cache_v1", Object.fromEntries(newest));
-    }
-  }
+      if (rec.drink || rec.source === "UPCitemdb") addRecord(s, drinkFor(rec));
+    }), label);
 
-  // Nothing with ingredients: a second database may at least know the name
-  if (live(s) && !s.records.length) {
-    try {
-      const item = (await getJSON(`https://api.upcitemdb.com/prod/trial/lookup?upc=${code}`, 3000)).items?.[0];
-      if (item?.title) addRecord(s, findDrink(item.title) || { name: item.title, ingredients: "No ingredient list on file.", noData: true, source: "UPCitemdb" });
-    } catch (_) {}   // name-only fallback; its failure says nothing about the signal
+    const tried = new Set();
+    const once = (id, fn) => tried.has(id) || !available(id) ? null : (tried.add(id), run(fn(code), SEARCH_NAMES[id]));
+
+    FACTS.filter(f => !available(f[0])).forEach(f => (s.skipped ||= new Set()).add(f[2]));
+    const first = FACTS.filter(f => available(f[0])).map(f => run(factsByBarcode(f, code).catch(err => { coreFailed = true; throw err; }), f[2]));
+    if (northAmerican(code)) first.push(once("usda", usdaByBarcode), once("dsld", dsldByBarcode));
+
+    // Don't wait on a slow database: after 1.5 s with no ingredients, start the back-up sources
+    await Promise.race([Promise.allSettled(first), new Promise(r => setTimeout(r, 1500))]);
+    const second = () => [once("usda", usdaByBarcode), once("dsld", dsldByBarcode), once("spoon", spoonByBarcode), once("edamam", edamamByBarcode)];
+    const backup = live(s) && !hasIngredients(s) ? second() : [];
+    await Promise.allSettled([...first, ...backup]);
+    if (live(s) && !hasIngredients(s)) await Promise.allSettled(second());
+    // Still no real product name (only "Product 123..." or nothing): ask UPCitemdb, whose name can then be searched on
+    if (live(s) && available("upc") && !s.records.some(r => r.name && !/^Product \d+$/.test(r.name))) await run(upcItemName(code), "UPCitemdb");
+    if (live(s)) await crossCheck(s, run);
+
+    if (remote.length) {
+      // If a main database failed, treat the cache as a day old so it is re-checked next time
+      cache[code] = { at: Date.now() - (coreFailed ? DAY : 0), records: remote };
+      const newest = Object.entries(cache).sort((a, b) => b[1].at - a[1].at).slice(0, 150);
+      store.set(CACHE_KEY, Object.fromEntries(newest));
+    }
   }
 
   s.pending--;
@@ -1505,7 +2245,22 @@ async function lookupBarcode(raw, forceRefresh = false) {
   show(s, true);
 }
 
-const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+// A second round, by product name, when there are no ingredients or the sources disagree
+async function crossCheck(s, run) {
+  const named = s.records.find(r => r.name && !/^Product \d+$/.test(r.name) && !r.curated);
+  if (!named) return;
+  const conflict = computeCrossReferencedVerdict(s.records).conflicts.length > 0;
+  if (hasIngredients(s) && !conflict) return;
+  const q = `${named.brand && !norm(named.name).includes(norm(named.brand)) ? named.brand + " " : ""}${named.name}`;
+  const same = r => !r.noData && relevance(q, r) === 1 && relevance(`${r.brand || ""} ${r.name}`, { name: q }) >= .75;
+  const ids = ["sal", "salUK", "offs", "usda", "edamam"].filter(usable);
+  await Promise.allSettled(ids.map(id => run(SEARCHERS[id](q).then(list => {
+    const match = list.find(r => same(r) && bare(r.code) !== bare(s.code));
+    return match ? { ...match, source: `${match.source}, matched by name`, nameMatch: true } : null;
+  }), SEARCH_NAMES[id])));
+}
+
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ'’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 function stemWord(w) {
   if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
   if (w.length > 4 && /(?:ches|shes|xes|zes|oes)$/.test(w)) return w.slice(0, -2);
@@ -1519,8 +2274,8 @@ function relevance(q, rec) {
   const words = norm(q).split(" ").filter(Boolean);
   return words.filter(w => haySet.has(stemWord(w))).length / (words.length || 1);
 }
-const rank = (q, list) => list
-  .map((r, i) => ({ r, i, score: relevance(q, r) + (r.noData ? 0 : .5) }))
+const rank = (q, list, boost = () => 0) => list
+  .map((r, i) => ({ r, i, score: relevance(q, r) + (r.noData ? 0 : .5) + boost(r) }))
   .sort((a, b) => b.score - a.score || a.i - b.i)
   .map(x => x.r);
 
@@ -1530,33 +2285,19 @@ function localMatches(q) {
   const saved = Object.entries(savedData && typeof savedData === "object" ? savedData : {})
     .map(([code, r]) => ({ ...r, code, source: "Your saved ingredients" })).filter(whole);
   const foods = Object.entries(VERIFIED_UK_RECORDS)
-    .map(([code, r]) => ({ ...r, code, source: "Built-in food list" })).filter(whole);
+    .map(([code, r]) => ({ ...r, code: realCode(code) ? code : "", source: "Built-in food notes" })).filter(whole);
+  const retail = UK_RETAIL_DATABASE
+    .filter(d => q.match(d.match)?.[0].length === q.length || whole(retailRecord(d)))
+    .map(d => retailRecord(d));
   // A brand pattern must cover the whole search: "tiger bread" is not Tiger Beer
   const exact = d => q.match(d.match)?.[0].length === q.length;
   const drinks = BARNIVORE_DATABASE.filter(d => exact(d) || whole(d))
     .map(d => ({ ...drinkRecord(d), drink: true }));
-  return rank(q, [...saved, ...foods, ...drinks]).slice(0, 5);
-}
-
-// Local first, then UK data, keeping a couple of places for US products.
-// The order of rows already on screen never changes as later replies arrive.
-function compose(local, off, usda) {
-  const room = Math.max(0, 10 - local.length);
-  const reserve = usda ? Math.min(2, usda.length) : 2;
-  const first = Math.max(0, room - reserve);
-  const list = [...local, ...off.slice(0, first), ...(usda || []).slice(0, reserve),
-    ...(usda ? [...off.slice(first), ...usda.slice(reserve)] : [])];
-  const byKey = new Map();
-  for (const r of list) {
-    const id = `${norm(r.name)}|${norm(r.brand)}|${r.code || ""}`;
-    const prev = byKey.get(id);
-    if (!prev || (prev.noData && !r.noData)) byKey.set(id, r);
-  }
-  return [...byKey.values()].slice(0, 10);
+  return rank(q, [...saved, ...foods, ...retail, ...drinks]).slice(0, 8);
 }
 
 function preview(rec) {
-  if (rec.noData) return ["unknown", "No ingredient list"];
+  if (rec.noData) return ["unknown", rec.code || rec.dsldId ? "Tap to check" : "No ingredient list"];
   if (rec.lc && rec.lc !== "en") return ["unknown", "Open to check"];
   const v = computeCrossReferencedVerdict([{ ...rec }]).overallVerdict;
   return [v, VERDICTS[v][2]];
@@ -1594,21 +2335,33 @@ function recordLangBadge(rec) {
   if (!code) code = "en";
   const [flag, tag] = LANG_FLAG[code] || ["🌐", code.toUpperCase()];
   const title = code === "us" ? "US English" : (LC_LANG[code] || (code === "en" ? "English" : code.toUpperCase()));
-  return el("span", { className: "lang-badge", title, "aria-label": `Language: ${title}` }, `${flag} ${tag}`);
+  const badge = el("span", { className: "lang-badge", title }, `${flag} ${tag}`);
+  badge.setAttribute("aria-label", `Language: ${title}`);
+  return badge;
 }
 
+const PAGE = 10;           // suggestions shown at first; "Show more" reveals the rest
+let shownCount = PAGE;
+const pill = text => el("span", { className: "pill", textContent: text });
 function renderResults(list) {
-  $("results").replaceChildren(...list.map(rec => {
+  const visible = list.slice(0, shownCount);
+  const nodes = visible.map(rec => {
     const [verdict, label] = preview(rec);
     const from = [rec.brand, rec.source].filter(Boolean).join(", ");
     const row = el("button", { type: "button", className: `row ${STATUS_CLASS[verdict]}` },
       el("span", { className: "dot" }),
-      el("div", {}, el("b", { textContent: rec.name }), el("small", { textContent: `${label}. ${from}` })),
-      recordLangBadge(rec)
+      el("div", {}, el("b", { textContent: rec.name }), el("small", { textContent: from || label })),
+      el("span", { className: "end" }, pill(label), recordLangBadge(rec))
     );
     row.onclick = () => pick(rec);
     return row;
-  }));
+  });
+  if (list.length > visible.length) {
+    const more = el("button", { type: "button", className: "btn ghost wide", textContent: `Show ${Math.min(PAGE, list.length - visible.length)} more (${list.length - visible.length} left)` });
+    more.onclick = () => { shownCount += PAGE; renderResults(list); };
+    nodes.push(more);
+  }
+  $("results").replaceChildren(...nodes);
 }
 
 function searchStatus(text, busy = false) {
@@ -1619,58 +2372,116 @@ function searchStatus(text, busy = false) {
 
 let searchRun = 0;
 const searchCache = new Map();    // saves repeat calls against the databases' rate limits
+const rowKey = r => r.code ? bare(r.code) : `${norm(r.name)}|${norm(r.brand)}`;
 
+// Every database is asked at once. Rows appear as answers arrive and never jump about.
+// A search that names a shop (Waitrose, Tesco...) also runs as a brand/store filter.
+// If that finds few products, a second round tries a looser wording, an any-word match and more databases.
 async function searchProducts(q) {
   const run = ++searchRun;
-  if (norm(q).length < 2) { renderResults([]); searchStatus("Type at least two letters."); return; }
-  const local = localMatches(q);
-  let hit = searchCache.get(norm(q));
-  if (hit && Date.now() - (hit.cachedAt || 0) > 10 * 60 * 1000) { searchCache.delete(norm(q)); hit = null; }
-  if (!hit) {
-    renderResults(compose(local, [], null));
-    searchStatus("Searching Open Food Facts and USDA", true);
-    const offJob = offSearch(q).then(r => rank(q, r), () => null);
-    const usdaJob = usdaSearch(q, 15).then(f => rank(q, f.map(usdaRecord)), () => null);
-    const off = await offJob;
-    if (run !== searchRun) return;
-    renderResults(compose(local, off || [], null));
-    searchStatus("Checking USDA too", true);
-    hit = { off, usda: await usdaJob };
-    if (run !== searchRun) return;
-    if (hit.off && hit.usda) {
-      searchCache.set(norm(q), { ...hit, cachedAt: Date.now() });
-      while (searchCache.size > 30) searchCache.delete(searchCache.keys().next().value);
-    }
+  const typed = q.replace(/[\s-]/g, "");
+  renderShopLinks("");
+  if (/^\d{6,14}$/.test(typed)) {            // a barcode typed into the name box
+    searchStatus("");
+    renderResults([]);
+    return lookupBarcode(typed);
   }
-  const list = compose(local, hit.off || [], hit.usda || []);
-  renderResults(list);
-  const problems = [
-    !hit.off && "Open Food Facts didn't respond, so UK products may be missing. Try again in a minute.",
-    !hit.usda && "USDA didn't respond."
-  ].filter(Boolean).join(" ");
-  const summary = list.length
-    ? `${list.length} ${list.length === 1 ? "match" : "matches"}. Tap the one you have.`
-    : "No matches. Try the brand name, or paste the ingredients.";
-  searchStatus(`${summary} ${problems}`.trim());
+  if (norm(q).length < 2) { renderResults([]); searchStatus("Type at least two letters."); return; }
+  const hit = parseRetailer(q);
+  const rq = hit?.rest || q;               // relevance is judged on the product words, not the shop's name
+  shownCount = PAGE;
+  const cached = searchCache.get(norm(q));
+  if (cached && Date.now() - cached.at < 10 * 60e3) { renderResults(cached.rows); searchStatus(cached.summary); renderShopLinks(rq, hit?.shop); return; }
+
+  const LIMIT = 40, PER_DB = 6;
+  const rows = [], keys = new Map(), spare = [], failed = [], asked = new Set();
+  const boost = r => hit && hit.shop.re.test(`${r.brand || ""} ${r.name}`.toLowerCase().replace(/[\u2019']/g, "")) ? .3 : 0;
+  const add = r => {
+    const at = keys.get(rowKey(r));
+    if (at !== undefined) { if (rows[at].noData && !r.noData) rows[at] = r; return; }
+    keys.set(rowKey(r), rows.length);
+    rows.push(r);
+  };
+  localMatches(rq).forEach(add);
+  renderResults(rows);
+
+  let waiting = 0;
+  const progress = () => searchStatus(`Searching ${waiting} more ${waiting === 1 ? "database" : "databases"}`, true);
+  const launch = (id, query = q, minRelevance = 0, cap = PER_DB) => {
+    asked.add(id);
+    waiting++;
+    progress();
+    return SEARCHERS[id](query).then(list => {
+      if (run !== searchRun) return;
+      const ranked = rank(rq, minRelevance ? list.filter(r => relevance(rq, r) >= minRelevance) : list, boost);
+      // No single database may fill the list; leftovers top it up at the end
+      ranked.slice(0, cap).forEach(r => rows.length < LIMIT ? add(r) : spare.push(r));
+      spare.push(...ranked.slice(cap));
+    }, () => { failed.push(SEARCH_NAMES[id]); }).finally(() => {
+      waiting--;
+      if (run !== searchRun) return;
+      renderResults(rows);
+      if (waiting) progress();
+    });
+  };
+  const topUp = () => {
+    for (const r of rank(rq, spare.splice(0), boost)) { if (rows.length >= LIMIT) break; add(r); }
+    renderResults(rows);
+  };
+
+  const wave1 = [...WAVE_1, ...(hit ? SHOP_WAVE : [])];
+  await Promise.all(wave1.filter(usable).map(id => launch(id, q, 0, SHOP_WAVE.includes(id) ? 12 : PER_DB)));
+  if (run !== searchRun) return;
+  topUp();
+
+  let secondWave = false;
+  if (rows.length < 8) {
+    secondWave = true;
+    const looser = relaxedQuery(rq);
+    searchStatus("Not many matches. Looking in more places", true);
+    const jobs = WAVE_2.filter(usable).map(id => launch(id));
+    if (looser) ["sal", "usda"].filter(usable).forEach(id => jobs.push(launch(id, looser, .5)));
+    if (wordsOnly(rq).split(" ").length > 1 && usable("salAny")) jobs.push(launch("salAny", rq, .5));
+    await Promise.all(jobs);
+    if (run !== searchRun) return;
+    topUp();
+  }
+
+  const failedNames = [...new Set(failed)];
+  const paused = [...wave1, ...(secondWave ? WAVE_2 : [])].filter(id => !available(id)).length;
+  const summary = (rows.length
+    ? `${rows.length} ${rows.length === 1 ? "match" : "matches"}. Tap the one you have. ${asked.size} databases searched.`
+    : "No matches in the databases. Try the shop links below, scan the barcode, or paste the ingredients.")
+    + (failedNames.length ? ` Didn't answer: ${failedNames.join(", ")}.` : "")
+    + (paused ? ` ${paused} paused after recent errors.` : "")
+    + (!available("usda") && !store.get("vb_usda_key", "") ? " USDA's shared key may be used up: add your own free one below." : "");
+  searchStatus(summary);
+  renderShopLinks(rq, hit?.shop);
+  if (!failedNames.length) {
+    searchCache.set(norm(q), { rows, summary, at: Date.now() });
+    while (searchCache.size > 30) searchCache.delete(searchCache.keys().next().value);
+  }
 }
 
-// A chosen suggestion shows at once, then gets cross-checked by barcode
+// A chosen suggestion shows at once, then gets the full barcode cross-check
 async function pick(item) {
+  const digits = bare(item.code);
+  if (!item.curated && digits.length >= 7) {
+    const code = digits.length <= 8 ? digits.padStart(8, "0") : digits.padStart(13, "0");
+    hideToast();
+    return lookupBarcode(code, false, item);
+  }
   const s = startCheck(`${item.code || ""}|${item.name}`, item.code || null);
   hideToast();
   s.pending++;
-  addRecord(s, { ...item });
-  const jobs = [];
-  if (!item.curated) {
-    if (item.drink) addRecord(s, findDrink(`${item.brand || ""} ${item.name}`));
-    if (item.us && item.code) {
-      const code = bare(item.code).padStart(13, "0");
-      jobs.push(fetchFacts("world.openfoodfacts.org", code, "Open Food Facts").then(r => addRecord(s, r)));
-    } else if (item.code && item.source === "Open Food Facts" && wantsUsda(item.code, !item.noData)) {
-      jobs.push(usdaByBarcode(item.code).then(r => addRecord(s, r)));
-    }
-  }
-  await Promise.allSettled(jobs);
+  if (item.dsldId || item.spoonId) {
+    toast("Getting the label", true);
+    const full = await (item.dsldId ? dsldLabel(item.dsldId) : spoonProduct(item.spoonId)).catch(() => null);
+    if (!live(s)) return;
+    hideToast();
+    addRecord(s, full || { ...item });
+  } else addRecord(s, { ...item });
+  if (!item.curated && item.drink) addRecord(s, drinkFor(item));
   s.pending--;
   if (live(s)) show(s, true);
 }
@@ -1683,6 +2494,43 @@ function checkText(name, ingredients, source, extra = {}) {
   if (drink && relevance(name, drink) === 1) addRecord(s, drink);
 }
 
+// ===== DATABASE TEST =====
+async function testDatabases() {
+  const list = $("testList");
+  const probes = [
+    ...FACTS.map(([id, host, label]) => [label, `https://${host}/api/v2/product/3017620422003.json?fields=code`]),
+    ["Open Food Facts search (new)", "https://search.openfoodfacts.org/search?q=oat+milk&page_size=1"],
+    ["Open Food Facts search (UK filter)", `https://search.openfoodfacts.org/search?q=${encodeURIComponent('(oat milk) AND countries_tags:"en:united-kingdom"')}&page_size=1&fields=${OFF_FIELDS}`],
+    ["Open Food Facts search (shop brands)", `https://search.openfoodfacts.org/search?q=${encodeURIComponent('brands_tags:"waitrose"')}&page_size=1&fields=code`],
+    ["Open Food Facts search (shop stores)", `https://search.openfoodfacts.org/search?q=${encodeURIComponent('stores_tags:"waitrose"')}&page_size=1&fields=code`],
+    ["Open Food Facts search (classic, shop brand)", "https://world.openfoodfacts.org/cgi/search.pl?tagtype_0=brands&tag_contains_0=contains&tag_0=waitrose&action=process&json=1&page_size=1&fields=code"],
+    ["Open Food Facts search (old)", "https://uk.openfoodfacts.org/cgi/search.pl?search_terms=oat&action=process&json=1&page_size=1"],
+    ["Open Products Facts search", "https://world.openproductsfacts.org/cgi/search.pl?search_terms=soap&search_simple=1&action=process&json=1&page_size=1"],
+    ["Open Beauty Facts search", "https://world.openbeautyfacts.org/cgi/search.pl?search_terms=soap&search_simple=1&action=process&json=1&page_size=1"],
+    ["Open Pet Food Facts search", "https://world.openpetfoodfacts.org/cgi/search.pl?search_terms=cat&search_simple=1&action=process&json=1&page_size=1"],
+    ["Open Prices", "https://prices.openfoodfacts.org/api/v1/products?size=1"],
+    ["UPCitemdb search", "https://api.upcitemdb.com/prod/trial/search?s=oat+milk&match_mode=0&type=product"],
+    ["USDA", `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(store.get("vb_usda_key", "") || "DEMO_KEY")}&query=oat&pageSize=1`],
+    ["NIH supplement labels", `${DSLD}/search-filter?q=magnesium&size=1`],
+    ["UPCitemdb", "https://api.upcitemdb.com/prod/trial/lookup?upc=5449000000996"],
+    ["Translation (MyMemory)", "https://api.mymemory.translated.net/get?q=lait&langpair=fr|en"]
+  ];
+  // Keyed databases are tested only when you've added a key
+  if (KEYED.spoon()) probes.push(["Spoonacular", `https://api.spoonacular.com/food/products/search?query=oat&number=1&apiKey=${encodeURIComponent(store.get("vb_spoon_key", ""))}`]);
+  if (KEYED.edamam()) probes.push(["Edamam", `https://api.edamam.com/api/food-database/v2/parser?app_id=${encodeURIComponent(store.get("vb_edamam_id", ""))}&app_key=${encodeURIComponent(store.get("vb_edamam_key", ""))}&ingr=oat&category=packaged-foods`]);
+  health.clear();
+  $("testBtn").disabled = true;
+  list.replaceChildren(...probes.map(([label]) => el("li", { textContent: `… ${label}` })));
+  await Promise.all(probes.map(async ([label, url], i) => {
+    const start = performance.now();
+    let text;
+    try { await getJSON(url, 8000); text = `✓ ${label}: ${((performance.now() - start) / 1000).toFixed(1)} s`; }
+    catch (err) { text = `✗ ${label}: ${err.status ? `refused (${err.status})` : /timed out/.test(err.message) ? "too slow" : "blocked or offline"}`; }
+    list.children[i].textContent = text;
+  }));
+  $("testBtn").disabled = false;
+}
+
 // ===== RESULT SHEET =====
 const VERDICTS = {
   vegan: ["Vegan", "Party on. No animal ingredients or finings found.", "Vegan"],
@@ -1690,6 +2538,13 @@ const VERDICTS = {
   ambiguous: ["Check the pack", "Mystery snack. Something here could be animal-derived.", "Check pack"],
   not_veg: ["Not veggie", "Plot twist. Contains, or may use, something from an animal.", "Not veggie"],
   unknown: ["No answer yet", "We couldn't find an ingredient list for this one.", "Unknown"]
+};
+const ICONS = {
+  vegan: '<svg viewBox="0 0 24 24"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 8-8 8z"/><path d="M12 16c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 6.5z"/></svg>',
+  veg_not_vegan: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>',
+  ambiguous: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.3"/><path d="M12 16.9h.01"/></svg>',
+  not_veg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  unknown: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
 };
 const FILL = pct => pct >= 80 ? "var(--pea)" : pct >= 45 ? "var(--carrot)" : "var(--tomato)";
 const STATUS_CLASS = { not_veg: "v-not_veg", veg_not_vegan: "v-veg_not_vegan", ambiguous: "v-ambiguous", vegan: "v-vegan", unknown: "v-unknown" };
@@ -1710,10 +2565,10 @@ function highlight(text, flags, rec = null) {
   const explicitVegan = Boolean(rec?.declaredVegan);
   const explicitVeg = Boolean(rec?.declaredVeg);
 
-  if (!explicitVegan) {
+  {
     const extraRules = RULES_DATABASE.filter(r =>
       (r.status === "not_veg" || r.status === "veg_not_vegan") &&
-      !(explicitVeg && r.id === "animal-rennet")
+      !(explicitVeg && (r.id === "animal-rennet" || r.id === "parmesan"))
     );
     for (const r of extraRules) {
       if (!activeFlags.some(f => f.id === r.id)) activeFlags.push(r);
@@ -1724,7 +2579,6 @@ function highlight(text, flags, rec = null) {
   for (const f of activeFlags) {
     const st = f.status;
     if (!STATUS_RANK[st]) continue;
-    if (explicitVegan && st !== "not_veg") continue;
     for (const rx of f.patterns || []) {
       const g = new RegExp(rx.source, rx.flags.replace("g", "") + "g");
       for (const m of scrubbed.matchAll(g)) {
@@ -1789,8 +2643,11 @@ function show(s, final = false) {
   const [title, line] = VERDICTS[a.overallVerdict];
   $("banner").className = `verdict ${STATUS_CLASS[a.overallVerdict]}`;
   $("vTitle").textContent = title;
+  $("vIcon").innerHTML = ICONS[a.overallVerdict];
   const usOnly = a.evaluated.length && a.evaluated.every(e => e.us);
-  $("vLine").textContent = usOnly ? `${line} This is the US label, so the UK recipe may differ.` : line;
+  const shownLine = a.overallVerdict === "ambiguous" && a.notVegan ? "Not vegan, and not confirmed vegetarian either." : line;
+  const soFar = s.pending > 0 && a.overallVerdict === "vegan" ? "So far: " : "";
+  $("vLine").textContent = soFar + (usOnly ? `${shownLine} This is the US label, so the UK recipe may differ.` : shownLine);
   $("vProduct").textContent = best.name;
   $("pending").hidden = s.pending === 0;
 
@@ -1798,7 +2655,7 @@ function show(s, final = false) {
   $("confidenceNote").hidden = unknown;
   if (!unknown) {
     setMeter("veg", a.vegCertainty, a.overallVerdict === "not_veg");
-    setMeter("vegan", a.veganCertainty, ["not_veg", "veg_not_vegan"].includes(a.overallVerdict));
+    setMeter("vegan", a.veganCertainty, a.notVegan || a.overallVerdict === "veg_not_vegan");
     $("sentence").textContent = "Confidence estimates are based on the ingredient details and independent sources available.";
   }
   $("confidenceNote").textContent = a.independentSources < 2 || !a.hasDetailedIngredients
@@ -1818,8 +2675,12 @@ function show(s, final = false) {
   $("conflict").hidden = !a.conflicts.length;
   $("conflict").textContent = a.conflicts.join(" ");
   $("tags").replaceChildren(...a.evaluated.map(e => el("span", { className: STATUS_CLASS[e.verdict], textContent: e.source })));
-  $("sourceNote").textContent = `${a.independentSources || a.evaluated.length} source(s) returned usable information; ${a.detailedCount || 0} included a detailed ingredient list. Database labels and product recipes may be incomplete or region-specific.`;
+  const asked = s.asked ? ` ${s.asked.size} databases were asked.` : "";
+  const errored = s.errored?.size ? ` No answer from: ${[...s.errored].join(", ")}.` : "";
+  const skipped = s.skipped?.size ? ` Paused after recent errors: ${[...s.skipped].join(", ")}.` : "";
+  $("sourceNote").textContent = `${a.independentSources || a.evaluated.length} source(s) returned usable information; ${a.detailedCount || 0} included a detailed ingredient list.${asked}${errored}${skipped} Database labels and product recipes may be incomplete or region-specific.`;
   $("refreshBtn").hidden = !s.code;
+  elsewhere(s);
 
   const needsInput = unknown && s.pending === 0;
   if (needsInput) setResultDetails(true);
@@ -1833,23 +2694,47 @@ function show(s, final = false) {
   if (!unknown) remember(s);
 }
 
+// Places the checker can't read automatically, one tap away
+function elsewhere(s) {
+  const named = Boolean(s.name) && !/^(Product \d+|Scanned label|Your ingredients)$/.test(s.name);
+  const known = named ? s.name : s.code;
+  const links = [];
+  if (known) {
+    const q = encodeURIComponent(known);
+    links.push(["Search the web", `https://www.google.com/search?q=${q}+vegetarian+vegan+ingredients`]);
+    if (s.records.some(r => r.drink || r.curated)) links.push(["Barnivore (drinks)", `https://www.barnivore.com/search?keyword=${q}`]);
+  }
+  if (named) links.push(...shopLinks(s.name, parseRetailer(s.name)?.shop));
+  if (s.code) {
+    const onOff = s.records.some(r => r.source === "Open Food Facts");
+    links.push(onOff ? ["Open Food Facts page", `https://world.openfoodfacts.org/product/${s.code}`]
+                     : ["Add it to Open Food Facts", `https://world.openfoodfacts.org/cgi/product.pl?type=add&code=${s.code}`]);
+  }
+  $("elsewhere").hidden = !links.length;
+  $("elsewhere").replaceChildren(el("h3", { textContent: "Check elsewhere" }),
+    el("div", { className: "chips" }, ...links.map(([textContent, href]) => el("a", { textContent, href, target: "_blank", rel: "noopener" }))));
+}
+
 function askForIngredients(s) {
   $("saveText").value = "";
   $("saveHint").textContent = s.code
     ? `Saved on this device for barcode ${s.code}, so the next scan is instant.`
     : "Copy them from the label to get an answer.";
+  $("toSearch").hidden = !s.code;
   $("saveForm").hidden = false;
 }
 
 function showMissing(s) {
   s.shown = true;
   $("banner").className = "verdict v-unknown";
-  $("vTitle").textContent = s.failed ? "Couldn't connect" : "Not listed yet";
-  $("vLine").textContent = s.failed ? "Check your signal and scan again, or add the ingredients below." : "This barcode isn't in the databases. Add the ingredients below.";
+  $("vIcon").innerHTML = ICONS.unknown;
+  $("vTitle").textContent = !s.answered ? "Couldn't connect" : "Not listed yet";
+  $("vLine").textContent = !s.answered ? "Check your signal and scan again, or add the ingredients below." : "This barcode isn't in the databases. Add the ingredients below.";
   $("vProduct").textContent = `Barcode ${s.code}`;
   ["pending", "balls", "flagsBox", "ingBox", "sourcesBox"].forEach(id => $(id).hidden = true);
   $("confidenceNote").hidden = true;
   askForIngredients(s);
+  elsewhere(s);
   setResultDetails(true);
   openSheet();
 }
@@ -1904,8 +2789,9 @@ function remember(s) {
 function renderHistory() {
   $("recent").hidden = !history_.length;
   $("historyList").replaceChildren(...history_.map(h => {
-    const row = el("button", { className: `row ${STATUS_CLASS[h.verdict]}` }, el("span", { className: "dot" }),
-      el("div", {}, el("b", { textContent: h.name }), el("small", { textContent: `${VERDICTS[h.verdict][2]}, checked at ${h.time}` })));
+    const row = el("button", { type: "button", className: `row ${STATUS_CLASS[h.verdict]}` }, el("span", { className: "dot" }),
+      el("div", {}, el("b", { textContent: h.name }), el("small", { textContent: `Checked at ${h.time}` })),
+      el("span", { className: "end" }, pill(VERDICTS[h.verdict][2])));
     row.onclick = () => {
       const s = startCheck(h.key, h.code);
       s.fromHistory = true;
@@ -2060,6 +2946,14 @@ async function readPhoto(file) {
 let scanner = null;
 let cameraRun = 0;
 
+function expandUpcE(c) {
+  if (c.length !== 8) return c;
+  const [n, a, b, d, e, f, g, check] = c;
+  const body = g <= "2" ? `${a}${b}${g}0000${d}${e}${f}` : g === "3" ? `${a}${b}${d}00000${e}${f}`
+    : g === "4" ? `${a}${b}${d}${e}00000${f}` : `${a}${b}${d}${e}${f}0000${g}`;
+  return `${n}${body}${check}`;
+}
+
 async function startCamera() {
   const run = ++cameraRun;
   $("scanIdle").hidden = true;
@@ -2075,8 +2969,9 @@ async function startCamera() {
     });
     let done = false;
     scanner = mine;
-    await mine.start({ facingMode: "environment" }, { fps: 15, qrbox: (w, h) => ({ width: Math.max(50, Math.min(280, w * .82)), height: Math.max(50, Math.min(160, h * .58)) }) }, code => {
+    await mine.start({ facingMode: "environment" }, { fps: 15, qrbox: (w, h) => ({ width: Math.max(50, Math.min(280, w * .82)), height: Math.max(50, Math.min(160, h * .58)) }) }, (text, result) => {
       if (done || run !== cameraRun) return;
+      const code = result?.result?.format?.formatName === "UPC_E" ? expandUpcE(text) : text;
       done = true;
       navigator.vibrate?.(60);
       stopCamera();
@@ -2115,6 +3010,7 @@ function switchMode(mode) {
 function renderRules() {
   const q = $("rulesSearch").value.trim().toLowerCase();
   const extra = [
+    { code: "UK Shops", name: `Built-in shop list, unverified (${UK_RETAIL_DATABASE.length} items)`, status: "vegan", reason: UK_RETAIL_DATABASE.map(x => `${x.name} (${x.source})`).join(" • ") },
     { code: "Drinks", name: `Built-in drinks list (${BARNIVORE_DATABASE.length} entries)`, status: "vegan", reason: "Beers, ciders, wines and spirits, with notes on finings." },
     { code: "PDO / DOP", name: `Protected cheeses (${PDO_ANIMAL_RENNET_CHEESES.length} names)`, status: "not_veg", reason: PDO_ANIMAL_RENNET_CHEESES.join(", ") }
   ];
@@ -2129,10 +3025,19 @@ function renderRules() {
 // ===== EVENTS =====
 $("scanBtn").onclick = startCamera;
 $("camClose").onclick = stopCamera;
-$("barcodeForm").onsubmit = e => { e.preventDefault(); $("barcodeInput").blur(); if ($("barcodeInput").value.trim()) lookupBarcode($("barcodeInput").value); };
+$("barcodeForm").onsubmit = e => { e.preventDefault(); $("barcodeInput").blur(); const typed = $("barcodeInput").value.replace(/\D/g, "");
+  if (!typed) return;
+  lookupBarcode(typed);
+  if (/^(\d{12,13})$/.test(typed) && !validGtin(typed)) toast("Check that number: its last digit doesn't add up.");
+};
 $("searchForm").onsubmit = e => { e.preventDefault(); $("searchInput").blur(); const q = $("searchInput").value.trim(); if (q) searchProducts(q); };
 $("usdaKey").value = store.get("vb_usda_key", "");
-$("usdaKey").onchange = () => { store.set("vb_usda_key", $("usdaKey").value.trim()); searchCache.clear(); };
+$("usdaKey").onchange = () => { store.set("vb_usda_key", $("usdaKey").value.trim()); searchCache.clear(); health.clear(); };
+for (const [id, key] of [["spoonKey", "vb_spoon_key"], ["edamamId", "vb_edamam_id"], ["edamamKey", "vb_edamam_key"]]) {
+  $(id).value = store.get(key, "");
+  $(id).onchange = () => { store.set(key, $(id).value.trim()); health.clear(); };
+}
+$("testBtn").onclick = testDatabases;
 // The camera preview is sized when it starts, so restart it after a rotation
 matchMedia("(orientation: landscape)").addEventListener("change", async () => {
   if (!scanner) return;
@@ -2160,6 +3065,13 @@ $("saveForm").onsubmit = e => {
   checkText(name, text, "Your saved ingredients");
 };
 $("toPhoto").onclick = () => { closeSheets(); switchMode("photo"); };
+$("toSearch").onclick = () => {
+  const hint = current?.records?.find(r => r.name && !/^Product \d+$/.test(r.name))?.name || "";
+  closeSheets();
+  switchMode("paste");
+  $("searchInput").value = hint;
+  $("searchInput").focus({ preventScroll: true });
+};
 document.querySelectorAll(".file").forEach(input => input.onchange = () => {
   const file = input.files[0];
   input.value = "";       // lets the same photo be chosen again
