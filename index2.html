@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123d2a">
+<meta name="description" content="Check food and drink ingredients for vegetarian and vegan suitability using barcode scanning, label photos and UK-first product databases.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Veggie Balls v25: veggie and vegan checker (UK produce)</title>
+<link rel="preconnect" href="https://images.openfoodfacts.org" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://uk.openfoodfacts.org" crossorigin>
+<link rel="preconnect" href="https://world.openfoodfacts.org" crossorigin>
+<link rel="preconnect" href="https://search.openfoodfacts.org" crossorigin>
+<link rel="preconnect" href="https://prices.openfoodfacts.org" crossorigin>
+<link rel="preconnect" href="https://api.nal.usda.gov" crossorigin>
+<link rel="preconnect" href="https://api.ods.od.nih.gov" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  color-scheme:light dark;
+  --spinach:#0f3a27; --ink:#12241a; --paper:#f3f7e8; --card:#fff; --line:#dfe8d2; --muted:#58695d; --soft:#eaf1da;
+  --pea:#c8ea52; --pea-hi:#f6ffcd; --pea-lo:#7fae1c; --carrot:#ffa033; --turnip:#7b4a9e; --tomato:#d6382f;
+  --brand:#123d2a; --brand-hi:#1f6a47; --brand-ink:#123d2a; --focus:#7b4a9e;
+  --glass:rgba(255,255,255,.84);
+  --shadow:0 1px 2px rgba(18,36,26,.06),0 18px 32px -20px rgba(18,36,26,.4);
+  --shadow-lg:0 2px 4px rgba(18,36,26,.07),0 26px 44px -22px rgba(18,36,26,.55);
+  --toast-bg:#12241a; --toast-fg:#fff;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --display:'Bricolage Grotesque',ui-rounded,system-ui,sans-serif;
+  --body:'Figtree',ui-rounded,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#e8f0e3; --paper:#0b1710; --card:#14241b; --line:#29402f; --muted:#9db4a3; --soft:#1a2e22;
+    --brand:#2f7d56; --brand-hi:#3f9a6b; --brand-ink:#c8ea52; --focus:#d3aef0;
+    --glass:rgba(20,36,27,.86);
+    --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 32px -18px rgba(0,0,0,.85);
+    --shadow-lg:0 1px 0 rgba(255,255,255,.05) inset,0 28px 44px -20px rgba(0,0,0,.9);
+    --toast-bg:#e8f0e3; --toast-fg:#0b1710;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper)}
+body{font-family:var(--body);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:
+    radial-gradient(900px 420px at 50% -8%,color-mix(in srgb,var(--pea) 16%,transparent),transparent 62%),
+    radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--brand-ink) 10%,transparent) 1px,transparent 1.6px) 0 0/24px 24px}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,textarea,select{accent-color:var(--brand)}
+@media(min-width:520px) and (orientation:portrait){.app{max-width:560px}.hero{padding-left:24px;padding-right:24px}.panel{padding-left:20px;padding-right:20px}.sheet{max-width:560px}}
+@media(prefers-contrast:more){:root{--line:#a8b69b;--muted:#35483a}}
+@media(prefers-contrast:more) and (prefers-color-scheme:dark){:root{--line:#5f7d6b;--muted:#c4d6c9}}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+[hidden]{display:none!important}
+.app{max-width:460px;margin:0 auto;min-height:100dvh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+
+/* ===== Hero ===== */
+.hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 20px 34px;border-radius:0 0 44px 44px;
+  background:
+    var(--grain),
+    radial-gradient(90% 60% at 100% 0%,rgba(200,234,82,.22),transparent 62%),
+    radial-gradient(70% 50% at 0% 100%,rgba(255,160,51,.13),transparent 62%),
+    linear-gradient(168deg,#1b5b3f 0%,#123d2a 50%,#08261a 100%);
+  box-shadow:0 24px 40px -26px rgba(8,38,26,.9)}
+.hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.hero::before{width:260px;height:260px;right:-90px;top:90px;background:radial-gradient(circle at 34% 30%,rgba(243,255,196,.25),rgba(200,234,82,.07) 55%,transparent 70%)}
+.hero::after{width:150px;height:150px;left:-50px;bottom:20px;background:radial-gradient(circle at 34% 30%,rgba(243,255,196,.17),transparent 70%)}
+.orbs{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.orbs i{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--pea-hi),var(--pea) 45%,var(--pea-lo));box-shadow:inset -4px -6px 10px rgba(40,80,0,.38),0 10px 18px rgba(0,0,0,.28)}
+.orbs i:nth-child(1){width:24px;height:24px;right:30px;top:96px;opacity:.95}
+.orbs i:nth-child(2){width:12px;height:12px;right:92px;top:158px;opacity:.7}
+.orbs i:nth-child(3){width:17px;height:17px;left:22px;top:236px;opacity:.55}
+.orbs i:nth-child(4){width:10px;height:10px;left:76px;top:132px;opacity:.5}
+.orbs i:nth-child(5){width:14px;height:14px;right:24px;bottom:104px;opacity:.45}
+@media(prefers-reduced-motion:no-preference){
+  .orbs i{animation:bob 7s ease-in-out infinite}
+  .orbs i:nth-child(2){animation-duration:5.5s;animation-delay:-1.5s}
+  .orbs i:nth-child(3){animation-duration:8s;animation-delay:-3s}
+  .orbs i:nth-child(4){animation-duration:6.5s;animation-delay:-2s}
+  .orbs i:nth-child(5){animation-duration:9s;animation-delay:-4s}
+  @keyframes bob{50%{transform:translateY(-12px)}}
+}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:27px;display:flex;align-items:center;gap:10px;letter-spacing:-.035em;white-space:nowrap}
+.tagline{font-size:12.5px;font-weight:600;color:#cfe3d4;margin-top:4px;letter-spacing:.01em}
+.peas{display:flex;padding:6px 10px 6px 8px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.peas i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 30%,var(--pea-hi),var(--pea) 45%,var(--pea-lo));margin-right:-5px;box-shadow:0 2px 5px rgba(0,0,0,.32),inset -2px -3px 4px rgba(40,80,0,.3)}
+.peas i:nth-child(2){transform:translateY(-4px)}
+.peas i:last-child{margin-right:0}
+.rules-btn{white-space:nowrap;color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.32);border-radius:99px;padding:8px 15px;font-size:13px;font-weight:700;min-height:40px;transition:background .15s,transform .1s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rules-btn:hover{background:rgba(255,255,255,.2)}
+.rules-btn:active{transform:scale(.96)}
+
+/* ===== Scan ===== */
+.scan-idle{text-align:center;padding:34px 0 4px}
+.ball-btn{position:relative;width:196px;height:196px;border-radius:50%;background:radial-gradient(circle at 34% 28%,var(--pea-hi) 0,var(--pea) 38%,#86b520 78%,#6f9c16 100%);color:var(--spinach);font-family:var(--display);font-weight:800;font-size:27px;line-height:1.05;box-shadow:0 0 0 12px rgba(200,234,82,.14),0 0 0 27px rgba(200,234,82,.065),0 26px 38px rgba(0,0,0,.38),inset -12px -16px 26px rgba(60,100,0,.32),inset 6px 8px 16px rgba(255,255,255,.35);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .14s var(--ease)}
+.ball-btn::before{content:"";position:absolute;left:19%;top:10%;width:36%;height:21%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.8),rgba(255,255,255,0) 70%);transform:rotate(-24deg);pointer-events:none}
+.ball-btn:hover{transform:scale(1.03)}
+.ball-btn:active{transform:scale(.94)}
+.ball-btn svg{width:54px;height:54px;filter:drop-shadow(0 2px 0 rgba(255,255,255,.35))}
+@media(prefers-reduced-motion:no-preference){
+  .ball-btn::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(200,234,82,.55);animation:ring 2.8s ease-out infinite;pointer-events:none}
+  @keyframes ring{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.36);opacity:0}}
+}
+.scan-idle p{margin-top:42px;color:#d9eadc;font-size:14.5px;font-weight:500}
+.cam{margin-top:18px;border-radius:28px;overflow:hidden;background:#000;position:relative;min-height:230px;box-shadow:0 0 0 2px rgba(200,234,82,.4),0 20px 36px -18px rgba(0,0,0,.7)}
+#reader video{display:block;width:100%!important;height:260px!important;object-fit:cover}
+#reader__dashboard,#qr-shaded-region{display:none!important}
+.cam button{position:absolute;top:10px;right:10px;z-index:5;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;padding:8px 16px;font-weight:700;font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.reticle{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:2}
+.reticle i{position:relative;display:block;width:min(82%,280px);height:min(58%,160px);
+  background:
+    linear-gradient(var(--pea),var(--pea)) 0 0/30px 3px,linear-gradient(var(--pea),var(--pea)) 0 0/3px 30px,
+    linear-gradient(var(--pea),var(--pea)) 100% 0/30px 3px,linear-gradient(var(--pea),var(--pea)) 100% 0/3px 30px,
+    linear-gradient(var(--pea),var(--pea)) 0 100%/30px 3px,linear-gradient(var(--pea),var(--pea)) 0 100%/3px 30px,
+    linear-gradient(var(--pea),var(--pea)) 100% 100%/30px 3px,linear-gradient(var(--pea),var(--pea)) 100% 100%/3px 30px;
+  background-repeat:no-repeat;box-shadow:0 0 0 999px rgba(0,0,0,.36);border-radius:14px;overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+  .reticle i::after{content:"";position:absolute;left:6%;right:6%;top:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--pea),transparent);box-shadow:0 0 12px var(--pea);animation:sweep 2.2s ease-in-out infinite alternate}
+  @keyframes sweep{to{top:calc(100% - 2px)}}
+}
+.entry{display:flex;gap:8px;margin-top:22px}
+.field{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:13px 15px;font-size:16px;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.field:focus{outline:none;border-color:var(--brand-ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand-ink) 20%,transparent)}
+.hero .field{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hero .field:focus{background:rgba(255,255,255,.17);border-color:var(--pea);box-shadow:0 0 0 4px rgba(200,234,82,.25)}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.btn{border-radius:18px;background:linear-gradient(180deg,var(--brand-hi),var(--brand));color:#fff;font-weight:800;padding:13px 20px;min-height:50px;white-space:nowrap;transition:transform .12s var(--ease),filter .15s,box-shadow .2s;box-shadow:0 10px 18px -10px rgba(18,61,42,.7),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.97)}
+.btn.pea{background:linear-gradient(180deg,var(--pea-hi),var(--pea) 55%,#a9d02e);color:var(--spinach);box-shadow:0 10px 20px -10px rgba(120,160,20,.8),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.ghost{background:var(--card);color:var(--brand-ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.wide{width:100%}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;margin-top:22px}
+.key li{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:#e6f2e8;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:4px 10px 4px 7px;white-space:nowrap}
+.key i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.7),transparent 50%),var(--c);box-shadow:inset -2px -2px 3px rgba(0,0,0,.25)}
+
+/* ===== Panels and cards ===== */
+.panel{padding:26px 16px 0;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:28px;padding:22px;display:grid;gap:12px;box-shadow:var(--shadow)}
+.card h2{font-size:23px;display:flex;align-items:center;gap:11px}
+.ico{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle at 30% 24%,var(--pea-hi),var(--pea) 55%,#a3cc2c);color:var(--spinach);box-shadow:inset 0 -3px 6px rgba(60,100,0,.25),0 6px 12px -6px rgba(100,140,10,.7)}
+.ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hint{color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two label{display:grid;place-items:center;text-align:center;cursor:pointer}
+.file{position:absolute;width:1px;height:1px;opacity:0}
+.two label:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.progress{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--pea));transition:width .2s}
+#ocrImg{width:100%;max-height:180px;object-fit:contain;border-radius:16px;background:var(--paper)}
+.notice{background:#fff3d6;border:1px solid #e7c77d;border-radius:12px;padding:10px 12px;font-size:13px;color:#49340d}
+.confidence-note{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.4;text-align:center;padding:0 8px}
+.source-note{background:var(--soft);border-radius:14px;padding:10px 12px;color:var(--muted);font-size:12px;line-height:1.45}
+
+.check{margin:22px 16px 0;font-size:13px;color:var(--muted);text-align:center}
+.recent{margin:26px 16px 0}
+.recent header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.recent h2{font-size:21px}
+.link{color:var(--muted);font-weight:700;font-size:13px;padding:6px}
+
+/* ===== Rows (results, history) ===== */
+.row{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 13px 10px 14px;margin-bottom:8px;box-shadow:0 1px 2px rgba(18,36,26,.05);transition:transform .15s var(--ease),border-color .15s,box-shadow .2s}
+.row::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:var(--c,var(--line))}
+.row:hover{transform:translateY(-1px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--c,var(--brand-ink)) 60%,var(--line))}
+.row:active{transform:scale(.985)}
+.row b{display:block;font-size:14.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{color:var(--muted);display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.row>div{min-width:0}
+.row .meta{flex:1}
+.row .end{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.row .end .lang-badge{margin-left:0}
+.thumb{position:relative;flex:none;width:54px;height:54px;border-radius:17px;background:var(--soft);display:grid;place-items:center}
+.thumb img{width:100%;height:100%;object-fit:contain;border-radius:17px;background:#fff;padding:3px;border:1px solid var(--line)}
+.thumb .letter{display:none;font-family:var(--display);font-weight:800;font-size:22px;color:var(--brand-ink);opacity:.75}
+.thumb.noimg .letter{display:block}
+.thumb .vbadge{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6),transparent 48%),var(--c,var(--line));box-shadow:0 0 0 3px var(--card),inset -2px -3px 4px rgba(0,0,0,.22)}
+em.hit{font-style:normal;background:linear-gradient(transparent 56%,color-mix(in srgb,var(--pea) 80%,transparent) 56%);border-radius:2px}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),var(--c);box-shadow:inset -4px -5px 8px rgba(0,0,0,.22)}
+.pill{font-size:11.5px;font-weight:800;line-height:1;padding:6px 10px;border-radius:99px;background:var(--c);color:var(--on);white-space:nowrap;box-shadow:inset 0 -2px 0 rgba(0,0,0,.1)}
+
+/* ===== Verdict colours ===== */
+.v-vegan{--c:var(--pea);--on:var(--spinach)}
+.v-veg_not_vegan{--c:var(--carrot);--on:#3a1c00}
+.v-ambiguous{--c:var(--turnip);--on:#fff}
+.v-not_veg{--c:var(--tomato);--on:#fff}
+.v-unknown{--c:#4d5e52;--on:#fff}
+@media(prefers-color-scheme:dark){.v-unknown{--c:#6b7f71}}
+
+/* ===== Tab bar ===== */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(428px,calc(100% - 24px));background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid var(--line);border-radius:99px;padding:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;box-shadow:0 16px 36px -10px rgba(18,61,42,.45);z-index:20}
+.tabs::before{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px - 8px)/3);border-radius:99px;background:linear-gradient(180deg,var(--brand-hi),var(--brand));box-shadow:0 10px 18px -10px rgba(18,61,42,.8),inset 0 1px 0 rgba(255,255,255,.22);transform:translateX(calc(var(--i,0)*(100% + 4px)));transition:transform .38s var(--ease)}
+.tabs button{position:relative;z-index:1;border-radius:99px;min-height:54px;font-weight:800;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:color .2s}
+.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}
+.tabs button[aria-selected=true]{color:#fff}
+.tabs button[aria-selected=true] svg{transform:translateY(-1px) scale(1.08)}
+
+/* ===== Sheets ===== */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(6,22,14,.64);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease-out}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:460px;max-height:92dvh;background:var(--paper);border-radius:36px 36px 0 0;overflow:hidden;display:flex;flex-direction:column;animation:up .32s var(--ease);box-shadow:0 -20px 60px -20px rgba(0,0,0,.5)}
+.sheet:focus{outline:none}
+@keyframes up{from{transform:translateY(60%)}}
+.scroll{overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+.close{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.18);color:inherit;font-size:24px;line-height:1;z-index:3;transition:background .15s,transform .1s}
+.close:hover{background:rgba(0,0,0,.28)}
+.close:active{transform:scale(.92)}
+.verdict{position:relative;overflow:hidden;color:var(--on);padding:32px 22px 26px;border-radius:0 0 38px 38px;background:radial-gradient(120% 90% at 95% -10%,rgba(255,255,255,.34),transparent 60%),radial-gradient(80% 70% at 0% 110%,rgba(0,0,0,.14),transparent 60%),var(--c)}
+.verdict::before{content:"";position:absolute;top:9px;left:50%;width:42px;height:4px;border-radius:9px;background:currentColor;opacity:.28;transform:translateX(-50%)}
+.verdict>*:not(.close):not(.v-mark):not(.confetti){position:relative;z-index:1}
+.v-mark{position:absolute!important;z-index:0!important;right:-26px;bottom:-34px;width:210px;height:210px;opacity:.13;pointer-events:none}
+.v-mark svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.confetti{display:none;position:absolute!important;inset:0;z-index:0!important;pointer-events:none;overflow:hidden}
+.v-vegan .confetti{display:block}
+.confetti i{position:absolute;bottom:-16px;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9),rgba(18,61,42,.55) 70%);opacity:0;animation:rise 2.6s var(--ease) forwards}
+.confetti i:nth-child(1){left:8%;animation-delay:.1s}
+.confetti i:nth-child(2){left:20%;width:9px;height:9px;animation-delay:.35s}
+.confetti i:nth-child(3){left:34%;animation-delay:.2s}
+.confetti i:nth-child(4){left:48%;width:10px;height:10px;animation-delay:.55s}
+.confetti i:nth-child(5){left:61%;animation-delay:.05s}
+.confetti i:nth-child(6){left:73%;width:8px;height:8px;animation-delay:.45s}
+.confetti i:nth-child(7){left:84%;animation-delay:.3s}
+.confetti i:nth-child(8){left:93%;width:10px;height:10px;animation-delay:.6s}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-260px) scale(1.1);opacity:0}}
+.v-icon{width:62px;height:62px;border-radius:21px;background:rgba(255,255,255,.28);display:grid;place-items:center;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.v-icon svg{width:33px;height:33px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){
+  .sheet .v-icon{animation:pop .55s var(--ease) .1s both}
+  @keyframes pop{from{transform:scale(.5) rotate(-14deg);opacity:0}}
+  .sheet.details-open .body{animation:slide .38s var(--ease)}
+  @keyframes slide{from{opacity:0;transform:translateY(14px)}}
+}
+@media(prefers-reduced-motion:reduce){.confetti{display:none!important}}
+.verdict h2{font-size:clamp(36px,11.5vw,48px);padding-right:44px}
+.verdict p{margin-top:8px;font-weight:600;font-size:14px}
+.pwrap{display:flex;align-items:center;gap:12px;margin-top:16px}
+.v-thumb{flex:none;width:52px;height:52px;border-radius:16px;background:#fff;padding:3px;box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
+.v-thumb img{width:100%;height:100%;object-fit:contain;border-radius:13px}
+.verdict .product{font-family:var(--display);font-weight:600;font-size:18px;margin-top:0;overflow-wrap:anywhere;line-height:1.2}
+.pending{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:700}
+.spin{width:14px;height:14px;border-radius:50%;border:2.5px solid currentColor;border-top-color:transparent;animation:spin .7s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.body{padding:16px 16px 0;display:grid;gap:14px}
+.sheet:not(.details-open) .body{display:none}
+.details-toggle{margin-top:18px;min-height:46px;padding:11px 18px;background:var(--on);color:var(--c);border:2px solid currentColor;box-shadow:none}
+.details-toggle:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.balls{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.balls>div:not(.sentence){background:var(--card);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:24px;padding:16px 8px 13px;box-shadow:var(--shadow)}
+.meter{width:116px;height:116px;margin:0 auto 9px;border-radius:50%;position:relative;overflow:hidden;background:var(--paper);box-shadow:inset 0 0 0 3px var(--line),inset 0 8px 14px -8px rgba(0,0,0,.2);display:grid;place-items:center}
+.meter i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,color-mix(in srgb,var(--fill) 88%,#fff),var(--fill));transition:height .8s var(--ease)}
+.meter::after{content:"";position:absolute;left:18%;top:10%;width:36%;height:20%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.6),rgba(255,255,255,0) 70%);transform:rotate(-24deg);pointer-events:none}
+.meter strong{position:relative;z-index:1;font-family:var(--display);font-size:28px;background:var(--glass);border-radius:99px;padding:0 10px}
+.balls b{display:block}
+.balls small{color:var(--muted)}
+.sentence{grid-column:1/-1;font-weight:700;font-size:14px}
+.body h3{font-size:18px;margin-bottom:8px}
+.flag{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 14px;margin-bottom:8px;display:flex;gap:12px;position:relative;overflow:hidden}
+.flag::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.flag .dot{width:18px;height:18px;margin-top:2px}
+.flag b{display:block;font-size:14px}
+.flag p{font-size:13px;color:var(--muted)}
+.ingredients{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;font-size:14px;overflow-wrap:anywhere}
+.ingredients h4{font-size:12px;color:var(--muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em}
+.ingredients div+div{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.ingredients p{white-space:pre-line}
+mark{background:#ffe27a;color:#14261c;border-radius:4px;padding:0 2px;font-weight:700}
+mark.m-not_veg{background:#ffd6d2;color:#7a130e;box-shadow:inset 0 -2px 0 var(--tomato)}
+mark.m-veg_not_vegan{background:#ffe7c7;color:#5c2d00;box-shadow:inset 0 -2px 0 var(--carrot)}
+mark.m-ambiguous{background:#efe3fa;color:#3d1c59;box-shadow:inset 0 -2px 0 var(--turnip)}
+.lang-badge{flex:none;font-size:11.5px;font-weight:800;line-height:1;padding:5px 8px;border-radius:99px;background:var(--paper);border:1px solid var(--line);color:var(--ink);display:inline-flex;align-items:center;gap:5px;margin-left:auto;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{background:var(--c);color:var(--on);border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700}
+.conflict{background:#ffe3e0;color:#5a1410;border-radius:14px;padding:11px 13px;font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 100px);z-index:60;background:var(--toast-bg);color:var(--toast-fg);border-radius:99px;padding:12px 19px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 24px);box-shadow:0 14px 32px -8px rgba(0,0,0,.5);animation:toastin .3s var(--ease)}
+@keyframes toastin{from{opacity:0;transform:translateX(-50%) translateY(12px)}}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 14px;display:flex;gap:12px;position:relative;overflow:hidden}
+.rule::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.rule .dot{width:18px;height:18px;margin-top:2px}
+.rule p{font-size:13px;color:var(--muted)}
+.sheet-head{padding:22px 20px 12px;position:relative;display:grid;gap:12px}
+.rules-list{padding:0 16px calc(env(safe-area-inset-bottom) + 20px);display:grid;gap:8px}
+.lbl{display:block;font-weight:800;font-size:13px;margin-bottom:5px}
+.hero .lbl{color:#fff}
+.hero .entry{align-items:flex-end}
+.hero .entry>div{flex:1;min-width:0}
+.col{display:grid;gap:14px;align-content:start;min-width:0}
+.status{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:var(--muted);padding:0 4px}
+#results{display:grid;gap:0}
+#results .row{margin:0 0 8px}
+#results b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+details summary{font-weight:800;cursor:pointer;min-height:32px}
+details[open] summary{margin-bottom:8px}
+.hint a{color:var(--brand-ink);font-weight:700}
+.tests{list-style:none}
+details.card{display:block}
+details.card>*+*{margin-top:10px}
+.hero .hint{display:block;color:#d5e6d8;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a,.chip-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);color:var(--brand-ink);font-weight:700;font-size:13px;text-decoration:none;transition:border-color .15s,transform .1s,background .15s}
+.chips a:hover,.chip-btn:hover{border-color:var(--brand-ink)}
+.chips a:active,.chip-btn:active{transform:scale(.96)}
+.chips a::after{content:"\2197";opacity:.55}
+.shop-links{display:grid;gap:10px;padding:4px 2px 0}
+.pack-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ===== Search ===== */
+.searchbox{position:relative;flex:1;min-width:0}
+.searchbox>svg{position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.searchbox .field{padding-left:44px;padding-right:42px;min-height:50px}
+.clear-x{position:absolute;right:7px;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--muted);font-size:20px;line-height:1}
+.clear-x:hover{background:var(--line)}
+.suggest{display:grid;gap:10px;margin-top:2px}
+.suggest h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px;font-family:var(--body);font-weight:800}
+.suggest .chips{gap:6px}
+.suggest .chip-btn{min-height:36px;padding:0 13px;font-size:12.5px}
+.tools{display:grid;gap:10px;background:color-mix(in srgb,var(--card) 70%,transparent);border:1px solid var(--line);border-radius:24px;padding:14px 14px 12px}
+.sumbar{display:flex;gap:3px;height:11px;border-radius:99px;overflow:hidden;background:var(--line)}
+.sumbar i{flex:var(--n) 1 0;background:var(--c);transition:flex .45s var(--ease)}
+.fchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-weight:800;font-size:12.5px;color:var(--ink);transition:background .15s,color .15s,border-color .15s,transform .1s}
+.fchip:active{transform:scale(.96)}
+.fchip .d{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:inset -2px -2px 3px rgba(0,0,0,.2)}
+.fchip em{font-style:normal;opacity:.6;font-weight:800}
+.fchip[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.toolrow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sortwrap{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.sortwrap select{-webkit-appearance:none;appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2358695d' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;border:1.5px solid var(--line);border-radius:99px;min-height:36px;padding:0 32px 0 13px;font-weight:800;font-size:12.5px;color:var(--ink)}
+.skel{height:76px;border-radius:22px;margin-bottom:8px;border:1px solid var(--line);background:linear-gradient(100deg,var(--card) 30%,var(--soft) 50%,var(--card) 70%) 0 0/220% 100%}
+@media(prefers-reduced-motion:no-preference){.skel{animation:shimmer 1.3s linear infinite}@keyframes shimmer{to{background-position:-220% 0}}}
+.empty{text-align:center;padding:30px 20px;background:var(--card);border:1.5px dashed var(--line);border-radius:26px;display:grid;gap:8px;justify-items:center}
+.empty .ball{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--pea-hi),var(--pea) 45%,var(--pea-lo));box-shadow:inset -5px -7px 10px rgba(40,80,0,.3),0 10px 18px -8px rgba(0,0,0,.4);margin-bottom:4px}
+.empty h3{font-size:19px}
+.empty p{font-size:13px;color:var(--muted);max-width:30ch}
+
+/* ===== Landscape ===== */
+@media (orientation:landscape) and (min-width:600px){
+  .app{max-width:none;padding:0 env(safe-area-inset-right) 16px calc(84px + env(safe-area-inset-left))}
+  .hero{margin-left:12px;border-radius:0 0 28px 28px;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:18px}
+  body[data-mode=barcode] .hero{min-height:calc(100dvh - 44px);display:flex;flex-direction:column}
+  #panel-barcode:not([hidden]){flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:24px}
+  #panel-barcode .entry{margin:0}
+  .key{display:none}
+  body:not([data-mode=barcode]) .panel{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;padding:12px 12px 0}
+  #panel-photo:has(#ocrBox[hidden])>.card{grid-column:1/-1}
+  .tabs{left:0;top:0;bottom:0;transform:none;width:calc(84px + env(safe-area-inset-left));padding:8px 8px 8px calc(8px + env(safe-area-inset-left));border:0;border-right:1px solid var(--line);border-radius:0;grid-template-columns:1fr;align-content:center;gap:8px}
+  .tabs::before{display:none}
+  .tabs button{border-radius:16px;min-height:62px;font-size:12px}
+  .tabs button[aria-selected=true]{background:linear-gradient(180deg,var(--brand-hi),var(--brand))}
+  .scan-idle{padding:12px 0}
+  .ball-btn{width:clamp(116px,36vh,200px);height:clamp(116px,36vh,200px);font-size:21px;box-shadow:0 0 0 9px rgba(200,234,82,.14),0 0 0 18px rgba(200,234,82,.065),0 14px 24px rgba(0,0,0,.32),inset -8px -10px 18px rgba(60,100,0,.3),inset 4px 6px 12px rgba(255,255,255,.35)}
+  .ball-btn svg{width:38px;height:38px}
+  .scan-idle p{margin-top:24px}
+  .cam{margin-top:0;min-height:0}
+  #reader video{height:clamp(160px,calc(100dvh - 180px),340px)!important}
+  .toast{bottom:16px}
+
+  .overlay{align-items:center}
+  .sheet{max-width:980px;height:100dvh;max-height:100dvh;border-radius:0}
+  #resultScroll{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;padding:0}
+  .verdict{overflow-y:auto;border-radius:0 28px 28px 0;padding:22px 18px 18px calc(18px + env(safe-area-inset-left))}
+  .verdict::before{display:none}
+  .verdict h2{font-size:clamp(30px,5vw,46px)}
+  .v-icon{width:48px;height:48px;border-radius:16px;margin-bottom:10px}
+  .v-icon svg{width:26px;height:26px}
+  .body{overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:14px calc(14px + env(safe-area-inset-right)) 20px 14px}
+  .meter{width:96px;height:96px}
+  .meter strong{font-size:24px}
+  .sheet-head{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:12px 66px 10px 20px}
+  .rules-list{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;align-items:start}
+}
+@media (orientation:landscape) and (min-width:600px) and (min-height:600px){
+  .sheet{height:min(760px,90dvh);border-radius:32px}
+}
+@media (orientation:landscape) and (min-width:600px){
+  .sheet:not(.details-open) #resultScroll{grid-template-columns:minmax(0,1fr)}
+  .sheet:not(.details-open) .verdict{border-radius:0;padding:34px;display:flex;flex-direction:column;justify-content:center;min-height:100%}
+  .sheet:not(.details-open) .verdict h2,.sheet:not(.details-open) .verdict p{max-width:620px}
+  .sheet:not(.details-open) .details-toggle{align-self:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}.spin{animation-duration:1s!important;animation-iteration-count:infinite!important}}
+</style>
+</head>
+<body data-mode="barcode">
+<div class="app">
+  <header class="hero">
+    <div class="orbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="top">
+      <div><h1 class="brand"><span class="peas" aria-hidden="true"><i></i><i></i><i></i></span>Veggie Balls</h1><p class="tagline">UK-first veggie and vegan checker</p></div>
+      <button class="rules-btn" id="rulesBtn" type="button">E-numbers</button>
+    </div>
+    <section id="panel-barcode" role="tabpanel" aria-labelledby="tab-barcode">
+      <div class="scan-idle" id="scanIdle">
+        <button class="ball-btn" id="scanBtn" type="button">
+          <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 8v8m3.5-8v8M14 8v8m3-8v8"/></svg>
+          Scan it
+        </button>
+        <p>Point at a barcode to see if it's veggie or vegan</p>
+      </div>
+      <div class="cam" id="cam" hidden><div id="reader"></div><div class="reticle" aria-hidden="true"><i></i></div><button id="camClose" type="button">Close camera</button></div>
+      <form class="entry" id="barcodeForm">
+        <div><label class="lbl" for="barcodeInput">Or type the barcode number</label><span class="hint" id="barcodeHelp">Numbers only; UK 50-prefix GTINs and catch-weight/store prefixes (02, 20, 28) are recognised.</span><input class="field" id="barcodeInput" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="barcodeHelp"></div>
+        <button class="btn pea" type="submit">Check</button>
+      </form>
+      <ul class="key" aria-label="What the result colours mean">
+        <li class="v-vegan"><i></i>Vegan</li><li class="v-veg_not_vegan"><i></i>Veggie</li><li class="v-ambiguous"><i></i>Check pack</li><li class="v-not_veg"><i></i>Not veggie</li>
+      </ul>
+    </section>
+  </header>
+
+  <main id="mainContent">
+    <section id="panel-photo" class="panel" role="tabpanel" aria-labelledby="tab-photo" hidden>
+      <div class="card">
+        <h2><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></span>Photograph the ingredients</h2>
+        <p class="hint">Fill the frame with the ingredients list, in good light. Nutrition tables and serving suggestions are skipped. If the print is tiny, take a closer photo or choose an existing image.</p>
+        <div class="two">
+          <label class="btn">Take photo<input class="file" type="file" accept="image/*" capture="environment" aria-label="Take a photo of the ingredients"></label>
+          <label class="btn ghost">Choose image<input class="file" type="file" accept="image/*" aria-label="Choose an ingredients image"></label>
+        </div>
+      </div>
+      <div class="card" id="ocrBox" hidden>
+        <b id="ocrStatus" role="status">Reading the label</b>
+        <div class="progress"><i id="ocrBar"></i></div>
+        <img id="ocrImg" alt="Your photo of the label">
+        <p class="notice" id="ocrNotice" hidden></p>
+      </div>
+    </section>
+
+    <section id="panel-paste" class="panel" role="tabpanel" aria-labelledby="tab-paste" hidden>
+      <div class="col">
+        <form class="card" id="searchForm" role="search">
+          <h2><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>Find a food or drink</h2>
+          <p class="hint">Type a name, UK produce staple, or shop: Waitrose hummus, Tesco Finest, M&amp;S Plant Kitchen, Maris Piper potatoes, red lentils. Typos and US spellings are fine.</p>
+          <div class="entry" style="margin:0">
+            <div class="searchbox">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <input class="field" id="searchInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" aria-label="Product or brand name" minlength="2">
+              <button class="clear-x" id="clearSearch" type="button" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <button class="btn" type="submit">Search</button>
+          </div>
+          <div class="suggest" id="suggest"></div>
+        </form>
+        <p class="status" id="searchStatus" role="status" hidden><span class="spin" id="searchSpin"></span><span id="searchText"></span></p>
+        <div class="tools" id="resultTools" hidden>
+          <div class="sumbar" id="sumBar" role="img"></div>
+          <div class="fchips" id="filterChips" role="group" aria-label="Filter results"></div>
+          <div class="toolrow">
+            <button class="fchip" id="ukOnly" type="button" aria-pressed="false">🇬🇧 UK only</button>
+            <label class="sortwrap">Sort<select id="sortSel" aria-label="Sort results"><option value="best">Best match</option><option value="veg">Most veggie-friendly</option><option value="az">A to Z</option></select></label>
+          </div>
+        </div>
+        <div id="results" aria-live="polite"></div>
+        <div class="shop-links" id="shopLinks" hidden></div>
+      </div>
+      <div class="col">
+        <form class="card" id="pasteForm">
+          <h2><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg></span>Paste ingredients</h2>
+          <p class="hint">English, French, Italian, German, Spanish and more.</p>
+          <div><label class="lbl" for="pasteName">Product name (optional)</label><input class="field" id="pasteName"></div>
+          <div><label class="lbl" for="pasteText">Ingredients</label><textarea class="field" id="pasteText" rows="4" spellcheck="true"></textarea></div>
+          <button class="btn wide" type="submit">Check ingredients</button>
+        </form>
+        <details class="card">
+          <summary>Where answers come from (zero-backend)</summary>
+          <p class="hint">UK-first stack: bundled CoFID / UK produce &amp; labelling reference subset (generic staples, not packaged recipes); Open Food Facts UK mirror (<code>uk.openfoodfacts.org</code>) &amp; world/search/facets (<code>countries_tags</code>, <code>origins_tags</code>, <code>labels_tags</code>, <code>emb_codes_tags</code>); Open Products, Beauty &amp; Pet Food Facts; GS1 UK catch-weight/prefix heuristics; Open Prices; curated UK retail &amp; drinks notes (unverified); local JSON produce packs (import/export in <code>localStorage</code>); plus optional US fallback sources (USDA, NIH DSLD, UPCitemdb, Spoonacular, Edamam).</p>
+          <div class="pack-tools">
+            <button class="btn ghost" type="button" id="exportPackBtn">Export JSON pack</button>
+            <label class="btn ghost" style="display:grid;place-items:center;cursor:pointer">Import JSON pack<input class="file" type="file" id="importPackFile" accept=".json,application/json"></label>
+          </div>
+          <p class="hint" id="packStatus" role="status"></p>
+          <p class="hint">USDA's shared key runs out quickly. A <a href="https://fdc.nal.usda.gov/api-key-signup.html" target="_blank" rel="noopener">free key of your own</a> raises the limit. It stays on this device.</p>
+          <div><label class="lbl" for="usdaKey">Your USDA key</label><input class="field" id="usdaKey" autocomplete="off" spellcheck="false"></div>
+          <p class="hint">Optional extra databases. Add your own key from <a href="https://spoonacular.com/food-api" target="_blank" rel="noopener">Spoonacular</a> or <a href="https://developer.edamam.com/" target="_blank" rel="noopener">Edamam</a>; check their current free limits.</p>
+          <div><label class="lbl" for="spoonKey">Spoonacular key</label><input class="field" id="spoonKey" autocomplete="off" spellcheck="false"></div>
+          <div><label class="lbl" for="edamamId">Edamam app ID</label><input class="field" id="edamamId" autocomplete="off" spellcheck="false"></div>
+          <div><label class="lbl" for="edamamKey">Edamam app key</label><input class="field" id="edamamKey" autocomplete="off" spellcheck="false"></div>
+          <button class="btn ghost wide" type="button" id="testBtn">Test the databases</button>
+          <ul class="hint tests" id="testList" role="status"></ul>
+        </details>
+      </div>
+    </section>
+
+    <p class="check">Always check the pack yourself. Recipes change and scans can misread.</p>
+    <section class="recent" id="recent" hidden>
+      <header><h2>Recent checks</h2><button class="link" id="clearBtn" type="button">Clear</button></header>
+      <div id="historyList"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Checker modes">
+  <button id="tab-barcode" role="tab" data-mode="barcode" aria-selected="true" aria-controls="panel-barcode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 8v8m3.5-8v8M14 8v8m3-8v8"/></svg><span>Scan</span></button>
+  <button id="tab-photo" role="tab" data-mode="photo" aria-selected="false" aria-controls="panel-photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Photo</span></button>
+  <button id="tab-paste" role="tab" data-mode="paste" aria-selected="false" aria-controls="panel-paste"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Look up</span></button>
+</nav>
+
+<div class="overlay" id="resultModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vTitle" tabindex="-1">
+    <div class="scroll" id="resultScroll">
+      <div class="verdict" id="banner">
+<div class="v-mark" id="vMark" aria-hidden="true"></div>
+        <div class="confetti" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="close" aria-label="Close result">&times;</button>
+        <div class="v-icon" id="vIcon" aria-hidden="true"></div>
+        <h2 id="vTitle"></h2>
+        <p id="vLine"></p>
+        <div class="pwrap"><span class="v-thumb" id="vThumb" hidden></span><p class="product" id="vProduct"></p></div>
+        <p class="pending" id="pending" role="status" hidden><span class="spin"></span>Still checking other sources</p>
+        <button class="btn details-toggle" id="detailsToggle" type="button" aria-expanded="false" aria-controls="resultDetails">View detailed results</button>
+      </div>
+      <div class="body" id="resultDetails">
+        <div class="balls" id="balls">
+          <div><div class="meter"><i id="vegFill"></i><strong id="vegPct"></strong></div><b>Vegetarian</b><small id="vegNote"></small></div>
+          <div><div class="meter"><i id="veganFill"></i><strong id="veganPct"></strong></div><b>Vegan</b><small id="veganNote"></small></div>
+          <p class="sentence" id="sentence"></p>
+          <p class="confidence-note" id="confidenceNote">Percentages are estimates from the information found, not a guarantee. Always check the current pack.</p>
+        </div>
+        <div id="flagsBox"><h3>Why</h3><div id="flags"></div></div>
+        <form id="saveForm" class="card" hidden>
+          <h2 id="saveTitle">Add the ingredients</h2>
+          <p class="hint" id="saveHint"></p>
+          <textarea class="field" id="saveText" rows="4" aria-label="Ingredients from the packet"></textarea>
+          <button class="btn wide">Check and save</button>
+          <button class="btn ghost wide" type="button" id="toPhoto">Photograph the label instead</button>
+          <button class="btn ghost wide" type="button" id="toSearch">Search by product name instead</button>
+        </form>
+        <div id="ingBox">
+          <h3>Ingredients and notes</h3>
+          <div class="ingredients" id="ingredients"></div>
+          <button class="link" id="langBtn" hidden></button>
+        </div>
+        <div id="sourcesBox">
+          <h3>Sources checked</h3>
+          <p class="conflict" id="conflict" hidden></p>
+          <div class="tags" id="tags"></div>
+          <p class="source-note" id="sourceNote"></p>
+          <button class="link" id="refreshBtn" type="button" hidden>Refresh database check</button>
+        </div>
+        <div id="elsewhere" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="rulesModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Rules and E-numbers">
+    <div class="sheet-head">
+      <h2>Rules and E-numbers</h2>
+      <button class="close" aria-label="Close rules">&times;</button>
+      <div><label class="lbl" for="rulesSearch">Search by E-number or ingredient</label><input class="field" id="rulesSearch" autocomplete="off"></div>
+    </div>
+    <div class="scroll rules-list" id="rulesList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span class="spin" id="toastSpin"></span><span id="toastText"></span><button class="link" id="toastAction" type="button" style="color:var(--pea);padding:2px 6px" hidden></button></div>
+
+<script>
+"use strict";
+// ===== DATA =====
+const BARNIVORE_DATABASE = [
+  { id: "heineken", match: /\bheine?k+e?n+\b|\bheinkenen\b|\bheinekin\b/i, barcodes: ["8712000025649", "5000358000018", "8712000900038", "8712000018009", "8712000059699", "8712000023027"], name: "Heineken Lager / Heineken 0.0 / Heineken Silver", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "All Heineken beers (Original, 0.0, Silver) are brewed without isinglass, gelatine, or animal finings." },
+  { id: "guinness", match: /\bguinness\b/i, barcodes: ["5000267014203", "5000267024202", "5000267125008", "5000267181202"], name: "Guinness Draught / Original / 0.0 / Foreign Extra Stout", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "UK Draught cans/kegs, Original, Foreign Extra, and Guinness 0.0 are vegan-friendly." },
+  { id: "peroni", match: /\bperoni\b|\bnastro azzurro\b/i, barcodes: ["8008440111001", "8008440222008", "5010017111223"], name: "Peroni Nastro Azzurro / Peroni Libera 0.0% / Gluten Free", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Filtered without animal finings; suitable for vegetarians and vegans." },
+  { id: "moretti", match: /\bmoretti\b|\bbirra moretti\b/i, barcodes: ["8006890801014", "8006890501013"], name: "Birra Moretti L'Autentica / Sale di Mare / Zero", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "stella", match: /\bstella artois\b|\bstella\b/i, barcodes: ["5410228141143", "5410228202349"], name: "Stella Artois Premium Lager / Unfiltered / Alcohol Free", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "No animal-derived finings; suitable for vegans." },
+  { id: "carling", match: /\bcarling\b/i, barcodes: ["5010038440123"], name: "Carling Original Lager / Black Fruits Cider", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Filtered without isinglass or gelatine." },
+  { id: "fosters", match: /\bfoster'?s\b/i, barcodes: ["5010017104561"], name: "Foster's Lager (UK)", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "madri", match: /\bmadri\b|\bmadrí\b/i, barcodes: ["5010038451235"], name: "Madrí Excepcional Lager", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Brewed without animal finings." },
+  { id: "cruzcampo", match: /\bcruzcampo\b/i, barcodes: ["8410113001018"], name: "Cruzcampo Sevilla Lager", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "corona", match: /\bcorona\b/i, barcodes: ["7501064191234"], name: "Corona Extra / Corona Cero", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "budweiser", match: /\bbudweiser\b/i, barcodes: [], name: "Budweiser Lager", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Beechwood aged without animal finings." },
+  { id: "san-miguel", match: /\bsan miguel\b/i, barcodes: ["8410188012345"], name: "San Miguel Especial / 0,0%", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "carlsberg", match: /\bcarlsberg\b/i, barcodes: ["5740600981234"], name: "Carlsberg Danish Pilsner / Export / 0.0", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "kronenbourg", match: /\bkronenbourg\b|\b1664\b/i, barcodes: [], name: "Kronenbourg 1664 / Blanc", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "amstel", match: /\bamstel\b/i, barcodes: ["8712000012342"], name: "Amstel Bier", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "becks", match: /\bbeck'?s\b/i, barcodes: ["42100123"], name: "Beck's Bier / Beck's Blue", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegans." },
+  { id: "asahi", match: /\basahi\b/i, barcodes: ["4901004006714"], name: "Asahi Super Dry", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "cobra", match: /\bcobra\b/i, barcodes: [], name: "Cobra Premium Beer", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "tiger", match: /\btiger beer\b|\btiger\b/i, barcodes: [], name: "Tiger Beer", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "brewdog", match: /\bbrewdog\b|\bpunk ipa\b|\belvis juice\b|\bhazy jane\b|\blost lager\b/i, barcodes: ["5060154910016", "5060154911235"], name: "BrewDog (Punk IPA, Hazy Jane, Elvis Juice, Lost Lager)", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Core range is vegan-friendly (excludes specialty milk stouts or honey beers)." },
+  { id: "beavertown", match: /\bbeavertown\b|\bneck oil\b|\bgamma ray\b/i, barcodes: ["5060359460011"], name: "Beavertown (Neck Oil IPA, Gamma Ray)", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Unfined and unfiltered." },
+  { id: "camden", match: /\bcamden\b|\bhells lager\b/i, barcodes: ["5060242760010"], name: "Camden Town Brewery (Hells Lager, Pale Ale)", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Unfined and suitable for vegetarians and vegans." },
+  { id: "doom-bar", match: /\bdoom bar\b|\bsharp'?s\b/i, barcodes: [], name: "Sharp's Doom Bar Amber Ale (Cask vs Bottled/Canned)", status: "Not Vegan (Cask uses Isinglass)", declaredVegan: false, declaredVeg: false, depends: true, notes: "Cask-conditioned Doom Bar uses Isinglass fish finings (NOT vegetarian). Bottled/canned filtered is vegan-friendly." },
+  { id: "london-pride", match: /\blondon pride\b|\bfuller'?s\b/i, barcodes: [], name: "Fuller's London Pride (Cask vs Bottled)", status: "Not Vegan (Cask uses Isinglass)", declaredVegan: false, declaredVeg: false, depends: true, notes: "Traditional cask uses isinglass fish finings. Filtered bottles/cans are vegan-friendly." },
+  { id: "hobgoblin", match: /\bhobgoblin\b|\bwychwood\b/i, barcodes: [], name: "Wychwood Hobgoblin Ruby / Gold (Cask vs Bottled)", status: "Not Vegan (Cask uses Isinglass)", declaredVegan: false, declaredVeg: false, depends: true, notes: "Cask ales use isinglass finings; bottled/canned is filtered." },
+  { id: "old-speckled-hen", match: /\bold speckled hen\b|\bgreene king\b|\babbot ale\b/i, barcodes: [], name: "Greene King Old Speckled Hen / Abbot Ale", status: "Not Vegan (Uses Isinglass)", declaredVegan: false, declaredVeg: false, depends: true, notes: "Traditional cask and many bottled ales use isinglass fish bladder finings." },
+  { id: "tribute", match: /\btribute\b|\bst austell\b|\bproper job\b/i, barcodes: [], name: "St Austell Tribute / Proper Job (Bottle vs Cask)", status: "Not Vegan (Cask uses Isinglass)", declaredVegan: false, declaredVeg: false, depends: true, notes: "Cask versions use isinglass; bottled/canned are vegan." },
+  { id: "cask-ale-generic", match: /\bcask ale\b|\breal ale\b|\bcask bitter\b/i, barcodes: [], name: "Traditional UK Cask Bitter / Real Ale", status: "Not Vegan (Isinglass Finings)", declaredVegan: false, declaredVeg: false, depends: true, notes: "Traditional UK cask-conditioned real ales typically use Isinglass Finings unless marked 'Unfined'." },
+  { id: "strongbow", match: /\bstrongbow\b/i, barcodes: ["5010017101232"], name: "Strongbow Original / Dark Fruit / Cloudy Apple", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "All Strongbow ciders are suitable for vegetarians and vegans." },
+  { id: "kopparberg", match: /\bkopparberg\b/i, barcodes: ["7393714512345"], name: "Kopparberg Strawberry & Lime / Mixed Fruit Cider", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "rekorderlig", match: /\brekorderlig\b/i, barcodes: [], name: "Rekorderlig Swedish Fruit Cider", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "thatchers", match: /\bthatchers\b|\bgold cider\b|\bhaze cider\b/i, barcodes: [], name: "Thatchers Gold / Haze / Blood Orange Cider", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Gluten-free, vegetarian, and vegan." },
+  { id: "henry-westons", match: /\bhenry westons\b|\bwestons\b|\bstowford press\b/i, barcodes: [], name: "Henry Westons Vintage / Stowford Press Cider", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Filtered without gelatine or isinglass." },
+  { id: "magners-bulmers", match: /\bmagners\b|\bbulmers\b/i, barcodes: [], name: "Magners / Bulmers Original Irish Cider", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "inchs", match: /\binch'?s\b/i, barcodes: [], name: "Inch's Medium Apple Cider", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "aperol", match: /\baperol\b/i, barcodes: [], name: "Aperol Aperitivo", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "campari", match: /\bcampari\b/i, barcodes: [], name: "Campari Bitter (UK / EU)", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Reformulated without cochineal/E120 in the UK & EU." },
+  { id: "pimms", match: /\bpimm'?s\b/i, barcodes: [], name: "Pimm's No. 1 Cup", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Suitable for vegetarians and vegans." },
+  { id: "baileys", match: /\bbaileys\b/i, barcodes: ["5011013100156"], name: "Baileys Original Irish Cream Liqueur", status: "Vegetarian (Contains Dairy Cream)", declaredVegan: false, declaredVeg: true, notes: "Contains fresh dairy cream and milk proteins." },
+  { id: "jagermeister", match: /\bjägermeister\b|\bjagermeister\b/i, barcodes: [], name: "Jägermeister Herbal Liqueur", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Plant-derived botanicals; vegan-friendly." },
+  { id: "smirnoff-gordons", match: /\bsmirnoff\b|\bgordon'?s\b|\btanqueray\b|\bhendrick'?s\b|\babsolut\b|\bjameson\b|\bjack daniel'?s\b|\bcaptain morgan\b|\bbacardi\b/i, barcodes: ["5000299223017"], name: "Major UK Distilled Spirits", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Standard unflavoured spirits are vegan-friendly (excludes honey/cream varieties)." },
+  { id: "casillero-del-diablo", match: /\bcasillero del diablo\b|\bconcha y toro\b/i, barcodes: [], name: "Casillero del Diablo Wines (UK)", status: "Not Vegan (Egg/Milk Finings)", declaredVegan: false, declaredVeg: true, notes: "Many wines are fined with egg albumen or milk casein." },
+  { id: "yellow-tail", match: /\byellow tail\b/i, barcodes: ["9322214001234"], name: "[yellow tail] Red & White Wines", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Bentonite clay finings; vegan-friendly." },
+  { id: "oyster-bay", match: /\boyster bay\b/i, barcodes: ["9415549001234"], name: "Oyster Bay Marlborough Wines", status: "Vegan Friendly", declaredVegan: true, declaredVeg: true, notes: "Fined without animal products." }
+];
+
+const VERIFIED_UK_RECORDS = {
+  "5060335635228": {
+    name: "Oatly Oat Drink Barista Edition (1L)",
+    ingredients: "Water, Oats (10%), Rapeseed Oil, Acidity Regulator (Dipotassium Phosphate), Calcium Carbonate, Salt, Vitamins (D2, Riboflavin, B12). Suitable for vegans.",
+    source: "UK Grocery Reference DB",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  "8004330001230": {
+    name: "Parmigiano Reggiano PDO (24 Month Aged)",
+    ingredients: "Unpasteurised Cow's Milk, Salt, Rennet.",
+    source: "EU / UK PDO Protected Registry",
+    declaredVegan: false,
+    declaredVeg: false
+  },
+  "5000157024671": {
+    name: "Heinz Beanz in Tomato Sauce",
+    ingredients: "Beans (50%), Tomatoes (36%), Water, Sugar, Spirit Vinegar, Modified Cornflour, Salt, Spice Extracts, Herb Extract. Suitable for vegans.",
+    source: "UK Grocery Reference DB",
+    declaredVegan: true,
+    declaredVeg: true
+  },
+  "50201600": {
+    name: "Marmite Yeast Extract (250g)",
+    ingredients: "Yeast extract (contains BARLEY, WHEAT, OATS, RYE), salt, vegetable juice concentrate, vitamins (thiamin, riboflavin, niacin, vitamin B12, folic acid), natural flavouring (contains CELERY). Suitable for vegans.",
+    source: "UK Grocery Reference DB",
+    declaredVegan: true,
+    declaredVeg: true
+  }
+};
+
+// #1 & #4: Bundled UK CoFID / UK Produce Labelling Reference Subset (generic staples + expanded UK retail/free-from)
+const UK_PRODUCE_COFID_SUBSET = [
+  { id: "cofid-maris-piper", code: "COFID-13-001", name: "Maris Piper Potatoes (UK generic produce)", category: "Vegetables", origin: "UK", assurance: "Red Tractor / Leaf Marque context", ingredients: "100% Potatoes (raw/unprocessed UK produce).", declaredVegan: true, declaredVeg: true, produce: true, source: "UK CoFID / Produce Labelling subset" },
+  { id: "cofid-carrots", code: "COFID-13-002", name: "Carrots, raw/trimmed (UK generic produce)", category: "Vegetables", origin: "UK", assurance: "Red Tractor context", ingredients: "100% Carrots (unprocessed produce).", declaredVegan: true, declaredVeg: true, produce: true, source: "UK CoFID / Produce Labelling subset" },
+  { id: "cofid-broccoli", code: "COFID-13-003", name: "Broccoli / Calabrese (UK generic produce)", category: "Vegetables", origin: "UK", assurance: "Soil Association / Red Tractor context", ingredients: "100% Broccoli florets & stems.", declaredVegan: true, declaredVeg: true, produce: true, source: "UK CoFID / Produce Labelling subset" },
+  { id: "cofid-red-lentils", code: "COFID-14-001", name: "Red Lentils, dried (UK pantry staple)", category: "Pulses", origin: "Multi-origin", assurance: "Plant staple", ingredients: "100% Split red lentils.", declaredVegan: true, declaredVeg: true, produce: true, source: "UK CoFID / Produce Labelling subset" },
+  { id: "cofid-chickpeas", code: "COFID-14-002", name: "Chickpeas / Garbanzo Beans (UK staple)", category: "Pulses", origin: "UK / EU", assurance: "Plant staple", ingredients: "Chickpeas, water (if tinned; check for salt/acidity regulators).", declaredVegan: true, declaredVeg: true, produce: true, source: "UK CoFID / Produce Labelling subset" },
+  { id: "cofid-braeburn-apples", code: "COFID-16-001", name: "Braeburn / Gala Apples (UK orchard produce)", category: "Fruit", origin: "UK", assurance: "Check E904/E901 wax on waxed fruit", ingredients: "100% Apples. Note: some imported/exported apples carry wax glazes.", declaredVegan: true, declaredVeg: true, produce: true, source: "UK CoFID / Produce Labelling subset" },
+  { id: "cofid-oats", code: "COFID-11-001", name: "Porridge Oats (UK cereal staple)", category: "Grains", origin: "UK / Scotland", assurance: "Check coeliac cross-contact if gluten-free", ingredients: "100% Rolled oats.", declaredVegan: true, declaredVeg: true, produce: true, source: "UK CoFID / Produce Labelling subset" },
+  { id: "cofid-mushrooms", code: "COFID-13-004", name: "Chestnut / Button Mushrooms (UK produce)", category: "Fungi", origin: "UK", assurance: "Plant/fungi staple", ingredients: "100% Cultivated mushrooms.", declaredVegan: true, declaredVeg: true, produce: true, source: "UK CoFID / Produce Labelling subset" }
+];
+
+const UK_RETAIL_DATABASE = [
+  { id: "hb-high-fibre-gummies", match: /high fibre vegan gummies|holland.*barrett.*gummies/i, barcodes: ["5021812011011"], name: "Holland & Barrett High Fibre Vegan Gummies (90 Gummies)", brand: "Holland & Barrett", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Inulin, Sucrose, Glucose Syrup, Water, Gelling Agent (Pectin), Acidity Regulators (Citric Acid, Sodium Citrate), Natural Orange Flavouring, Purple Carrot Juice Concentrate, Coconut Oil, Canola Oil, Colour (Curcumin), Glazing Agent (Carnauba Wax). Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "hb-vegan-omega-369", match: /vegan triple omega|holland.*barrett.*omega/i, barcodes: ["5021812011028"], name: "Holland & Barrett Vegan Triple Omega 3-6-9 Gummies", brand: "Holland & Barrett", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Sweeteners (Maltitol Syrup, Erythritol), Humectants (Sorbitol Syrup, Glycerol), Flaxseed Oil, Alpha-Cyclodextrin, Concentrated Apple Juice, Gelling Agent (Pectin), Pantothenic Acid, Acid (Citric Acid), Natural Flavourings, Acidity Regulator (Trisodium Citrate), Antioxidant (Ascorbic Acid), Glazing Agent (Carnauba Wax). Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "hb-dark-choc-brazil-nuts", match: /dark chocolate brazil nuts|holland.*barrett.*brazil/i, barcodes: ["5021812011035"], name: "Holland & Barrett Dark Chocolate Brazil Nuts (with Friendly Bacteria)", brand: "Holland & Barrett", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Dark Chocolate (70% Cocoa Solids Minimum) [Cocoa Mass, Sugar, Cocoa Butter, Emulsifier (Soya Lecithin), Natural Vanilla Flavouring], Brazil Nuts, Bacillus Coagulans, Glazing Agent (Gum Arabic). Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "hb-fellows-mallows", match: /free from fellows.*mallows|mini pink.*white.*mallows/i, barcodes: ["5060439123012"], name: "Free From Fellows Mini Pink & White Vanilla Mallows", brand: "Free From Fellows", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Glucose-Fructose Syrup, Sugar, Water, Dextrose, Carrageenan, Maize Starch, Hydrolysed Rice Protein, Natural Vanilla Flavouring, Beetroot Juice Concentrate. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "hb-fellows-sugar-free-bears", match: /free from fellows.*bears|sugar.?free.*gummies.*bears/i, barcodes: ["5060439123029"], name: "Free From Fellows Sugar Free Fruit Bears", brand: "Free From Fellows", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Sweetener (Maltitol Syrup), Modified Potato Starch, Acid (Citric Acid), Natural Flavourings (Lemon, Apple, Orange, Cherry), Concentrates (Black Carrot, Spirulina, Safflower), Coconut Oil, Glazing Agent (Carnauba Wax). Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "hb-ultra-vegan-multi", match: /ultra vegan multivitamin|holland.*barrett.*multivitamin/i, barcodes: ["5021812011042"], name: "Holland & Barrett Ultra Vegan Multivitamin & Mineral", brand: "Holland & Barrett", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Bulking Agents (Microcrystalline Cellulose, Dicalcium Phosphate), Vitamin C, Magnesium Oxide, Capsule/Tablet Coating (Hydroxypropyl Methylcellulose), Ferrous Fumarate, Niacin, Vitamin E, Zinc Oxide, Pantothenic Acid, Vitamin B6, Vitamin B1, Vitamin B2, Lichen Vitamin D3, Folic Acid, Potassium Iodide, Vitamin B12, Biotin, Copper Complexes of Chlorophyllins, Sweet Orange Extract, Peppermint Oil. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "hb-marine-collagen", match: /marine collagen.*vitamin c|holland.*barrett.*collagen/i, barcodes: ["5021812011059"], name: "Holland & Barrett Marine Collagen with Vitamin C", brand: "Holland & Barrett", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Hydrolysed Marine Collagen (Fish), Vitamin C (Ascorbic Acid), Bulking Agent (Microcrystalline Cellulose), Anti-Caking Agents (Magnesium Stearate, Silicon Dioxide).", source: "Built-in shop list (unverified)", declaredVegan: false, declaredVeg: false, nonVeg: true, nonVegan: true },
+  { id: "po-choc-chip-almond-bar", match: /choc chip.*almond butter protein bar|planet organic.*protein bar/i, barcodes: ["5060319870104"], name: "Planet Organic Choc Chip & Almond Butter Protein Bar", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Organic Dates, Organic Roasted Almonds (Almond Butter & Pieces), Organic Pea Protein, Organic Brown Rice Protein, Organic Chia Seeds, Organic Dark Chocolate Chips (Cocoa Mass, Coconut Sugar, Cocoa Butter), Sea Salt. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-paleo-granola", match: /paleo granola|planet organic.*granola/i, barcodes: ["5060319870111"], name: "Planet Organic Paleo Granola The Original", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Organic Cashews, Organic Pumpkin Seeds, Organic Hazelnuts, Organic Almonds, Organic Sunflower Seeds, Organic Coconut Flakes, Organic Coconut Sugar, Organic Cinnamon. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-bourbon-vanilla-keto-bar", match: /bourbon vanilla keto bar|planet organic.*keto bar/i, barcodes: ["5060319870128"], name: "Planet Organic Bourbon Vanilla Keto Bar", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Organic Almonds, Organic Pumpkin Seeds, Organic Chicory Fibre, Organic Cocoa Butter, Organic Ground Flaxseed, Natural Bourbon Vanilla Extract, Pink Himalayan Salt. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-peanut-butter-cup", match: /planet organic.*peanut butter cup|raw chocolate.*peanut butter cup/i, barcodes: ["5060319870135"], name: "Planet Organic Peanut Butter Cup", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Organic Roasted Peanuts (45%), Organic Raw Chocolate (Cocoa Mass, Coconut Blossom Sugar, Cocoa Butter), Himalayan Pink Salt. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-bodyme-chia-vanilla", match: /bodyme chia vanilla|chia vanilla.*planet organic/i, barcodes: ["5060319870142"], name: "Planet Organic BodyMe Chia Vanilla Bar", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Organic Dates, Organic Cashews, Organic Chia Seeds, Organic Almonds, Natural Vanilla Flavouring. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-evolve-african-orange-lotion", match: /evolve african orange body lotion|african orange body lotion/i, barcodes: ["5060319870159"], name: "Evolve African Orange Body Lotion (Planet Organic)", brand: "Evolve Organic Beauty", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Aqua (Water), Helianthus Annuus (Sunflower) Seed Oil, Butyrospermum Parkii (Shea) Butter, Theobroma Cacao (Cocoa) Seed Butter, Glycerin, Glyceryl Stearate, Cetearyl Alcohol, Olea Europaea (Olive) Fruit Oil, Linum Usitatissimum (Linseed) Seed Oil, Aloe Barbadensis Leaf Juice Powder, Sweet Orange Oil. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "hb-manuka-honey-mgo250", match: /manuka honey.*mgo|holland.*barrett.*manuka/i, barcodes: ["5021812011066"], name: "Holland & Barrett Manuka Honey MGO 250+ (250g)", brand: "Holland & Barrett", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "100% New Zealand Multifloral Manuka Honey. Suitable for vegetarians, not suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: false, declaredVeg: true },
+  { id: "hb-whey-protein-isolate", match: /precision engineered.*whey|holland.*barrett.*whey/i, barcodes: ["5021812011073"], name: "Precision Engineered 100% Whey Protein (Chocolate)", brand: "Precision Engineered", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Whey Protein Concentrate (Milk), Cocoa Powder, Flavouring, Thickener (Xanthan Gum), Sweetener (Sucralose). Suitable for vegetarians, not suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: false, declaredVeg: true },
+  { id: "hb-vegan-protein-chocolate", match: /vegan protein.*chocolate|holland.*barrett.*vegan protein/i, barcodes: ["5021812011080"], name: "Holland & Barrett Vegan Protein Powder (Belgian Chocolate)", brand: "Holland & Barrett", retailer: "Holland & Barrett", lastReviewed: "2026-12", ingredients: "Pea Protein Isolate (68%), Brown Rice Protein (14%), Fat-Reduced Cocoa Powder (10%), Natural Flavourings, Pumpkin Seed Protein, Thickener (Xanthan Gum), Sweetener (Steviol Glycosides). Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-organic-tempeh", match: /organic tempeh|planet organic.*tempeh/i, barcodes: ["5060319870166"], name: "Planet Organic Organic Soya Tempeh", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Whole Organic Soya Beans (98%), Water, Rhizopus Oligosporus Culture, Organic Apple Cider Vinegar. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-organic-miso-paste", match: /organic.*miso paste|planet organic.*miso/i, barcodes: ["5060319870173"], name: "Planet Organic Organic White Miso Paste", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Organic Fermented Rice (Organic Rice, Water, Koji Spores), Organic Whole Soya Beans, Sea Salt. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-raw-cacao-nibs", match: /raw cacao nibs|planet organic.*cacao/i, barcodes: ["5060319870180"], name: "Planet Organic Raw Ecuadorian Cacao Nibs", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "100% Organic Raw Criollo Cacao Nibs. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "po-organic-kombucha", match: /organic kombucha|planet organic.*kombucha/i, barcodes: ["5060319870197"], name: "Planet Organic Organic Ginger & Lemon Kombucha", brand: "Planet Organic", retailer: "Planet Organic", lastReviewed: "2026-12", ingredients: "Filtered Water, Live Kombucha Culture, Raw Cane Sugar (fermented), Organic Ginger Root Extract (1.5%), Organic Lemon Juice Concentrate (1%), Organic Green Tea. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "uk-supermarket-oat-crumbles", match: /oat crumbles|vegan.*chocolate.*crumbles/i, barcodes: ["5000119001231"], name: "UK Free-From Chocolate Oat Crumbles", brand: "UK Free-From Range", retailer: "UK Supermarket & Health", lastReviewed: "2026-12", ingredients: "Oat Flour (35%), Sugar, Cocoa Mass, Cocoa Butter, Shea Oil, Emulsifier (Sunflower Lecithin), Natural Vanilla Flavouring. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "uk-tofu-cauldron", match: /\bcauldron\b.*\btofu\b/i, barcodes: [], name: "Cauldron Organic Tofu (UK staple)", brand: "Cauldron", retailer: "UK Supermarkets", lastReviewed: "2026-12", ingredients: "Water, Soya Beans (22%), Firming Agent (Magnesium Chloride). Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true },
+  { id: "uk-pastry-jusrol-puff", match: /\bjus-?rol\b.*\bpuff\b/i, barcodes: [], name: "Jus-Rol Puff Pastry Sheet (UK staple)", brand: "Jus-Rol", retailer: "UK Supermarkets", lastReviewed: "2026-12", ingredients: "Wheat Flour, Palm Oil, Water, Rapeseed Oil, Spirit Vinegar, Salt, Lemon Juice Concentrate. Suitable for vegans.", source: "Built-in shop list (unverified)", declaredVegan: true, declaredVeg: true }
+];
+
+const PDO_ANIMAL_RENNET_CHEESES = [
+  "parmigiano reggiano", "parmigiano-reggiano", "parmesan pdo", "parmesan dop", "authentic parmesan",
+  "grana padano", "pecorino romano", "pecorino sardo", "pecorino toscano", "pecorino siciliano",
+  "pecorino pdo", "pecorino dop", "roquefort", "gorgonzola pdo", "gorgonzola dop",
+  "comte pdo", "comte aoc", "comté", "gruyere pdo", "gruyere aop", "gruyère",
+  "emmentaler pdo", "manchego pdo", "manchego dop", "camembert de normandie",
+  "brie de meaux", "brie de melun", "asiago pdo", "asiago dop", "provolone valpadana",
+  "fontina pdo", "fontina dop", "taleggio pdo", "taleggio dop", "montasio", "piave pdo",
+  "castelmagno", "bra pdo", "raschera", "bitto", "valtellina casera", "saint-nectaire",
+  "cantal pdo", "reblochon", "morbier", "epoisses", "époisses", "beaufort pdo"
+];
+
+const RULES_DATABASE = [
+  { id: "isinglass", code: "Drink Finings", name: "Isinglass / Fish Bladder Finings", status: "not_veg", patterns: [/\bisinglass\b/i, /\bfish finings\b/i, /\bcolle de poisson\b/i, /\bichthyocolle\b/i, /\bhausenblase\b/i, /\bcolla di pesce\b/i], reason: "Collagen from fish swim bladders; used to clarify UK cask ales, ciders, and wines." },
+  { id: "chitosan-chitin", code: "Drink Finings", name: "Chitosan / Chitin (Shellfish Finings)", status: "not_veg", patterns: [/\bchitosan\b/i, /\bchitin\b/i], reason: "Derived from crustacean shells; used as a clarifying fining agent in wines and beers." },
+  { id: "gelatine", code: "E441 / Finings", name: "Gelatine / Hydrolysed Collagen", status: "not_veg", patterns: [/\bgelatine?\b/i, /\be441\b/i, /\bcollagen\b/i, /\bgélatine\b/i, /\bspeisegelatine\b/i, /\bgelatina\b/i, /\bżelatyna\b/i], reason: "Boiled animal skin/bones; used in sweets, desserts, and to clarify clear juices and wines." },
+  { id: "carmine", code: "E120", name: "Carmine / Cochineal / Carminic Acid", status: "not_veg", patterns: [/\be120\b/i, /\bcarmine\b/i, /\bcochineal\b/i, /\bcarminic acid\b/i, /\bkarmin\b/i, /\bcochenille\b/i, /\bcocciniglia\b/i], reason: "Red pigment crushed from scale insects; found in red sweets, yoghurts, and red aperitifs." },
+  { id: "animal-rennet", code: "Rennet / PDO", name: "Animal Rennet (Calf / Lamb / Kid Enzyme)", status: "not_veg", patterns: [/\banimal rennet\b/i, /\bcalf rennet\b/i, /\blamb rennet\b/i, /\bkid rennet\b/i, /\btraditional rennet\b/i, /\bnatural rennet\b/i, /\bcaglio animale\b/i, /\bcaglio di vitello\b/i, /\bcaglio d'agnello\b/i, /\bprésure animale\b/i, /\btierisches lab\b/i, /\bcuajo animal\b/i, /\bpodpuszczka zwierzęca\b/i, /\bdierlijk stremsel\b/i], reason: "Extracted from the stomach lining of unweaned calves, lambs, or kids." },
+  { id: "shellac", code: "E904", name: "Shellac / Confectioner's Glaze", status: "not_veg", patterns: [/\be904\b/i, /\bshellac\b/i, /\bschellack\b/i, /\bgomme-laque\b/i, /\bgommalacca\b/i], reason: "Resin secreted by the female lac beetle (used to glaze sweets and citrus/orchard fruit)." },
+  { id: "bone-phosphate", code: "E542", name: "Edible Bone Phosphate", status: "not_veg", patterns: [/\be542\b/i, /\bbone phosphate\b/i, /\bbone meal\b/i], reason: "Anti-caking agent produced from steamed, ground animal bones." },
+  { id: "meat-fats", code: "Animal Fat", name: "Lard, Suet, Tallow & Dripping", status: "not_veg", patterns: [/\blard\b/i, /\bbeef suet\b/i, /\bsuet\b/i, /\btallow\b/i, /\bbeef dripping\b/i, /\bduck fat\b/i, /\bgoose fat\b/i, /\bschmalz\b/i, /\bsaindoux\b/i, /\bstrutto\b/i], reason: "Rendered animal carcass fat (common in traditional UK mincemeat & pastry)." },
+  { id: "meat-fish", code: "Meat / Fish", name: "Meat, Poultry, Fish & Crustaceans", status: "not_veg", patterns: [/\banchov(?:y|ies)\b/i, /\bworcestershire sauce\b(?!.*vegan)/i, /\bchicken\b/i, /\bbeef\b/i, /\bpork\b/i, /\bbacon\b/i, /\bham\b/i, /\blamb\b/i, /\bturkey\b/i, /\bprawns?\b/i, /\bshrimps?\b/i, /\bsalmon\b/i, /\btuna\b/i, /\bcod\b/i, /\bcrabs?\b/i, /\blobsters?\b/i, /\bsardines?\b/i, /\bmackerel\b/i, /\bhaddock\b/i, /\bfish (?:sauce|oil|stock|extract)\b/i, /\boyster (?:sauce|extract)\b/i, /\bpepsin\b/i], reason: "Contains direct meat, poultry, seafood, or animal digestive enzymes." },
+  { id: "l-cysteine", code: "E910 / E920 / E921", name: "L-Cysteine & Salts (Flour Improver)", status: "not_veg", patterns: [/\be910\b/i, /\be920\b/i, /\be921\b/i, /\bl-cysteine\b/i], reason: "Amino acid frequently extracted from poultry feathers or hog hair unless declared synthetic/vegan." },
+  { id: "egg-albumen-finings", code: "Egg / Finings", name: "Egg Albumen / Egg White", status: "veg_not_vegan", patterns: [/\begg albumen\b/i, /\balbumen\b/i, /\begg whites?\b/i, /\bblanc d'oeuf\b/i, /\balbume\b/i, /\beggs?\b/i, /\buova\b/i, /\boeufs?\b/i], reason: "Egg white protein used in baked goods and as a traditional red wine fining." },
+  { id: "casein-milk-finings", code: "Dairy / Finings", name: "Milk, Casein, Whey & Lactose", status: "veg_not_vegan", patterns: [/\bcasein(?:ate)?\b/i, /\bcaséine\b/i, /\bcaseina\b/i, /\bmilk\b/i, /\bwhey\b/i, /\blactose\b/i, /\bbutter(?:milk|fat)?\b/i, /\bcream\b/i, /\blatte\b/i, /\blait\b/i, /\bmilch\b/i, /\bleche\b/i], reason: "Dairy protein/sugar found in food, cream liqueurs, milk stouts, and white wine finings." },
+  { id: "honey", code: "Bee Product", name: "Honey / Mead", status: "veg_not_vegan", patterns: [/\bhoney\b/i, /\bmiel\b/i, /\bhonig\b/i, /\bmiele\b/i], reason: "Produced by honeybees; found in foods, honey beers, mead, and liqueurs." },
+  { id: "beeswax", code: "E901", name: "Beeswax", status: "veg_not_vegan", patterns: [/\be901\b/i, /\bbeeswax\b/i, /\bcire d'abeille\b/i, /\bbienenwachs\b/i, /\bcera d'api\b/i, /\bcera de abeja\b/i], reason: "Produced by honeybees; suitable for vegetarians, not vegans." },
+  { id: "lanolin", code: "E913 / Vit D3", name: "Lanolin (Sheep Wool Grease / Vitamin D3)", status: "veg_not_vegan", patterns: [/\be913\b/i, /\blanolin\b/i, /\bcholecalciferol\b(?!.*lichen|.*vegan)/i], reason: "Extracted from sheep's wool (used as Vitamin D3 in fortified cereals and juices)." },
+  { id: "lysozyme", code: "E1105", name: "Lysozyme (Egg White Enzyme)", status: "veg_not_vegan", patterns: [/\be1105\b/i, /\blysozyme\b/i, /\blisozima\b/i], reason: "Antimicrobial enzyme extracted from hen egg whites (used in hard cheeses and some wines)." },
+  { id: "lactitol", code: "E966", name: "Lactitol", status: "veg_not_vegan", patterns: [/\be966\b/i, /\blactitol\b/i], reason: "Sugar alcohol manufactured from dairy lactose." },
+  { id: "e471-family", code: "E470a – E495", name: "Mono- & Diglycerides / Fatty Acid Esters", status: "ambiguous", patterns: [/\be470[ab]?\b/i, /\be471\b/i, /\be472[a-f]?\b/i, /\be473\b/i, /\be474\b/i, /\be475\b/i, /\be476\b/i, /\be477\b/i, /\be479b\b/i, /\be48[1-3]\b/i, /\be49[1-5]\b/i, /\bmono-?\s*and\s*diglycerides\b/i], reason: "Usually vegetable-derived in the UK, but can be animal-fat derived if pack lacks a V/Ve mark." },
+  { id: "e322-e422", code: "E322 / E422 / E570 / E572", name: "Lecithins, Glycerol & Stearates", status: "ambiguous", patterns: [/\be322\b/i, /\be422\b/i, /\be570\b/i, /\be572\b/i, /\bglycerol\b/i, /\bglycerine\b/i, /\bmagnesium stearate\b/i, /\bstearic acid\b/i], reason: "Plant-sourced in most UK foods & drinks, though glycerol/stearates can occasionally come from tallow." },
+  { id: "e631-e635", code: "E631 / E635", name: "Disodium Inosinate & Ribonucleotides", status: "ambiguous", patterns: [/\be631\b/i, /\be635\b/i, /\bdisodium inosinate\b/i, /\bdisodium ribonucleotides\b/i], reason: "Savoury flavour enhancers (typically tapioca/yeast in UK crisps, occasionally meat/fish)." },
+  { id: "e101-e270", code: "E101 / E161b / E270 / E325-327", name: "Riboflavin, Lutein & Lactic Acid / Lactates", status: "ambiguous", patterns: [/\be101a?\b/i, /\be161[bg]\b/i, /\be270\b/i, /\be32[5-7]\b/i], reason: "Almost always plant/fermentation-derived in the UK, rarely egg or dairy whey sourced." }
+];
+
+const MULTI_LANG_GLOSSARY = [
+  { re: /\blatte\b/gi, en: "milk", lang: "Italian" }, { re: /\bsale\b/gi, en: "salt", lang: "Italian" }, { re: /\bcaglio\b/gi, en: "rennet", lang: "Italian" },
+  { re: /\bcolla di pesce\b/gi, en: "isinglass fish finings", lang: "Italian" }, { re: /\buova\b/gi, en: "eggs", lang: "Italian" }, { re: /\bzucchero\b/gi, en: "sugar", lang: "Italian" },
+  { re: /\bburro\b/gi, en: "butter", lang: "Italian" }, { re: /\bstrutto\b/gi, en: "pork lard", lang: "Italian" }, { re: /\bcocciniglia\b/gi, en: "cochineal (E120)", lang: "Italian" },
+  { re: /\bcolle de poisson\b/gi, en: "isinglass fish finings", lang: "French" }, { re: /\bcaséine\b/gi, en: "milk casein", lang: "French" }, { re: /\bblanc d'oeuf\b/gi, en: "egg white albumen", lang: "French" },
+  { re: /\blait\b/gi, en: "milk", lang: "French" }, { re: /\bsel\b/gi, en: "salt", lang: "French" }, { re: /\bprésure\b/gi, en: "rennet", lang: "French" },
+  { re: /\bgélatine\b/gi, en: "gelatine", lang: "French" }, { re: /\bcire d'abeille\b/gi, en: "beeswax (E901)", lang: "French" }, { re: /\boeufs?\b/gi, en: "egg", lang: "French" },
+  { re: /\bhausenblase\b/gi, en: "isinglass fish finings", lang: "German" }, { re: /\bmilch\b/gi, en: "milk", lang: "German" }, { re: /\blab\b/gi, en: "rennet", lang: "German" },
+  { re: /\bleche\b/gi, en: "milk", lang: "Spanish" }, { re: /\bcuajo\b/gi, en: "rennet", lang: "Spanish" }, { re: /\bhuevo\b/gi, en: "egg", lang: "Spanish" },
+  { re: /\bmiel\b/gi, en: "honey", lang: "Spanish" }, { re: /\bpodpuszczka\b/gi, en: "rennet", lang: "Polish" }, { re: /\bżelatyna\b/gi, en: "gelatine", lang: "Polish" },
+  { re: /\bstremsel\b/gi, en: "rennet", lang: "Dutch" }, { re: /\bmelk\b/gi, en: "milk", lang: "Dutch" }, { re: /\bleite\b/gi, en: "milk", lang: "Portuguese" },
+  { re: /\bsüt\b/gi, en: "milk", lang: "Turkish" }
+];
+
+const words = list => new RegExp(`(?<!\\p{L})(?:${list})(?!\\p{L})`, "iu");
+RULES_DATABASE.push(
+  { id: "more-meat-fish", code: "Meat / Fish", name: "Meat or fish", status: "not_veg", patterns: [words("duck|goose|venison|gammon|chorizo|salami|pepperoni|prosciutto|pancetta|veal|mutton|rabbit|pheasant|partridge|sausages?|black pudding|'nduja|trout|herring|hake|pollock|squid|octopus|mussels?|oysters?|clams?|scallops?|seafood|shellfish|caviar|fish|meat (?:stock|extract|broth)|bone (?:broth|stock)|animal fats?")], reason: "Meat, poultry, fish or something made from them." },
+  { id: "foreign-meat-fish", code: "Meat / Fish", name: "Meat or fish (non-English label)", status: "not_veg", patterns: [words("poulet|porc|bœuf|boeuf|viande|poisson|maiale|manzo|pollo|pesce|carne|jamón|cerdo|vacuno|ternera|pescado|schweinefleisch|rindfleisch|hähnchen|hühnerfleisch|fisch|kurczak\\p{L}*|wieprzow\\p{L}*|wołow\\p{L}*|frango|peixe|varkensvlees|rundvlees"), words("żelatyn\\p{L}*|gelatina|gelatinas")], reason: "Meat, fish or gelatine named in another language." },
+  { id: "parmesan", code: "Rennet", name: "Parmesan", status: "not_veg", patterns: [/(?<!(?:vegan|vegetarian|veggie|plant[- ]based) )\bparmesan\b/i, /\bparmigiano\b/i], reason: "Real Parmesan is a protected name and is made with calf rennet." },
+  { id: "cosmetic-animal", code: "Cosmetics", name: "Animal-derived cosmetic ingredient", status: "not_veg", patterns: [words("ci ?75470|natural red 4|crimson lake|squalene ?\\(shark\\)|shark liver oil")], reason: "Carmine or shark-derived ingredient." },
+  { id: "cosmetic-bee", code: "Cosmetics", name: "Beeswax / animal cosmetic ingredient", status: "veg_not_vegan", patterns: [words("cera alba|keratin|royal jelly|propolis")], reason: "From bees or animal hair; not vegan." },
+  { id: "more-dairy-egg", code: "Dairy / Egg", name: "Cheese, yoghurt or other dairy and egg", status: "veg_not_vegan", patterns: [words("cheese|cheddar|mozzarella|parmesan|parmigiano|yogh?urt|ghee|paneer|mascarpone|ricotta|feta|halloumi|dairy|milkfat|fromage|formaggio|queso|käse|queijo|kaas|huevo|uovo|eigelb|eieren|ovos")], reason: "Made from milk or eggs." },
+  { id: "cheese-rennet", code: "Rennet", name: "Cheese: rennet not stated", status: "ambiguous", patterns: [/(?<!cream )\b(cheese|cheddar|mozzarella)\b(?! (flavour|flavor|seasoning))/i], reason: "Cheese can be set with animal rennet. Look for a V mark or 'vegetarian cheese'." },
+  { id: "vitamin-d3", code: "Vitamin D3", name: "Vitamin D3 of unstated source", status: "ambiguous", veganOnly: true, patterns: [/\bvitamin d3\b(?![^,;]*(lichen|vegan))/i], reason: "Usually from sheep's wool (lanolin); sometimes from lichen." }
+);
+for (const rule of RULES_DATABASE) {
+  if (rule.id === "e101-e270") rule.veganOnly = true;
+  rule.patterns = rule.patterns.map(rx => new RegExp(rx.source.replace(/\\be(\d)/g, "(?<!vitamin )\\be[ -]?$1"), rx.flags));
+  if (rule.id === "e471-family") rule.patterns.push(/\bmono[- ]?\s*and\s*di[- ]?glycerides?\b/i);
+}
+
+function validGtin(c) {
+  if (!/^(\d{8}|\d{12,14})$/.test(c)) return false;
+  const d = [...c].map(Number), check = d.pop();
+  const sum = d.reverse().reduce((t, n, i) => t + n * (i % 2 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === check;
+}
+const realCode = c => validGtin(c) && !/(001234|001238|1234567)/.test(c);
+for (const d of [...BARNIVORE_DATABASE, ...UK_RETAIL_DATABASE]) d.barcodes = (d.barcodes || []).filter(realCode);
+for (const d of BARNIVORE_DATABASE) {
+  d.notes = d.notes.replace(/^Barnivore Verified[^:]*:\s*/, "");
+  if (/Cask/i.test(d.status) || d.id === "old-speckled-hen") d.depends = true;
+}
+
+// #3: GS1 UK / catch-weight & variable-measure barcode heuristic
+function inspectBarcodePrefix(code) {
+  if (/^02\d{11}$/.test(code)) return { type: "catch-weight", label: "In-store variable-measure EAN-13 (02)", note: "Store-weighed produce/meat barcode: global GTIN APIs rarely hold item-level recipes." };
+  if (/^(20|28)\d{11}$/.test(code)) return { type: "variable-measure", label: "Variable-measure EAN-13 (20/28)", note: "Catch-weight barcode; check the label or store shelf tag." };
+  if (/^50\d{11}$/.test(code)) return { type: "uk-gtin", label: "GS1 UK GTIN (50-prefix)", note: "Registered in the United Kingdom." };
+  return null;
+}
+
+// ===== HELPERS =====
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+};
+const memoryStore = new Map();
+const store = {
+  get(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value ?? (memoryStore.has(key) ? memoryStore.get(key) : fallback);
+    } catch (_) { return memoryStore.has(key) ? memoryStore.get(key) : fallback; }
+  },
+  set(key, value) {
+    memoryStore.set(key, value);
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (_) { return false; }
+  }
+};
+async function getJSON(url, ms = 6000) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: c.signal, headers: { Accept: "application/json" } });
+    if (!r.ok && r.status !== 404) throw Object.assign(new Error(`Request failed (${r.status})`), { status: r.status });
+    const type = r.headers.get("content-type") || "";
+    if (type && !/json/i.test(type)) throw new Error("The data source returned an unexpected response.");
+    return await r.json();
+  } catch (err) {
+    if (err?.name === "AbortError") throw new Error("The request timed out.");
+    throw err;
+  } finally { clearTimeout(t); }
+}
+const scripts = {};
+function loadScript(src) {
+  return scripts[src] ||= new Promise((resolve, reject) => {
+    const s = el("script", { src, onload: resolve, onerror: () => { delete scripts[src]; s.remove(); reject(new Error("load failed")); } });
+    document.head.append(s);
+  });
+}
+const QR_LIB = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+const OCR_LIB = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+
+let toastTimer;
+let toastActionHandler = null;
+function toast(msg, busy = false, actionLabel = null, onAction = null) {
+  clearTimeout(toastTimer);
+  $("toastText").textContent = msg;
+  $("toastSpin").hidden = !busy;
+  toastActionHandler = (!busy && actionLabel && typeof onAction === "function") ? onAction : null;
+  $("toastAction").hidden = !toastActionHandler;
+  $("toastAction").textContent = toastActionHandler ? actionLabel : "";
+  $("toast").hidden = false;
+  if (!busy) toastTimer = setTimeout(hideToast, toastActionHandler ? 5000 : 3200);
+}
+function hideToast() {
+  toastActionHandler = null;
+  $("toastAction").hidden = true;
+  $("toast").hidden = true;
+}
+
+// ===== TRANSLATION =====
+const LANG_CODES = { Italian: "it", French: "fr", German: "de", Spanish: "es", Polish: "pl", Dutch: "nl", Portuguese: "pt", Turkish: "tr" };
+const LC_LANG = Object.fromEntries(Object.entries(LANG_CODES).map(([name, code]) => [code, name]));
+const WEAK_WORDS = /^(sale|sel|lab|latte|miel)$/i;
+
+function glossaryTranslate(raw) {
+  let text = raw, lang = null;
+  const hits = [];
+  for (const item of MULTI_LANG_GLOSSARY) {
+    const found = raw.match(item.re);
+    if (found) hits.push({ item, strong: found.some(w => !WEAK_WORDS.test(w)) });
+  }
+  if (hits.some(h => h.strong) || hits.length > 1) {
+    lang = (hits.find(h => h.strong) || hits[0]).item.lang;
+    for (const h of hits) text = text.replace(h.item.re, h.item.en);
+  }
+  return { text, lang };
+}
+
+const translationCache = new Map();
+async function onlineTranslate(raw, lang) {
+  const key = lang + raw;
+  if (translationCache.has(key)) return translationCache.get(key);
+  const allChunks = raw.match(/[\s\S]{1,450}(?=[,;.\s]|$)|[\s\S]{1,450}/g) || [];
+  const truncated = allChunks.length > 4;
+  const chunks = allChunks.slice(0, 4);
+  const parts = await Promise.all(chunks.map(c =>
+    getJSON(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(c)}&langpair=${LANG_CODES[lang]}|en`, 4000)
+      .then(d => d.responseStatus == 200 ? d.responseData.translatedText : null)
+  ));
+  if (parts.some(p => !p)) throw new Error("translation failed");
+  const out = parts.join(" ") + (truncated ? " [Note: long label truncated for translation]" : "");
+  translationCache.set(key, out);
+  return out;
+}
+
+// ===== LOCAL PACKS (#6) =====
+const PACK_KEY = "vb_user_pack_v1";
+function getUserPack() {
+  const p = store.get(PACK_KEY, { items: [], barcodes: {} });
+  return {
+    items: Array.isArray(p?.items) ? p.items : [],
+    barcodes: (p?.barcodes && typeof p.barcodes === "object") ? p.barcodes : {}
+  };
+}
+function exportUserPack() {
+  const pack = {
+    schema: "veggie-balls-uk-pack-v1",
+    exportedAt: new Date().toISOString(),
+    customBarcodes: store.get("vb_custom_barcodes", {}),
+    userPack: getUserPack()
+  };
+  const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href: url, download: "veggie-balls-uk-pack.json" });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $("packStatus").textContent = "Exported local JSON pack.";
+}
+async function importUserPack(file) {
+  if (!file) return;
+  try {
+    const raw = JSON.parse(await file.text());
+    const items = Array.isArray(raw?.userPack?.items) ? raw.userPack.items : Array.isArray(raw?.items) ? raw.items : [];
+    const barcodes = (raw?.userPack?.barcodes && typeof raw.userPack.barcodes === "object") ? raw.userPack.barcodes : (raw?.barcodes && typeof raw.barcodes === "object") ? raw.barcodes : {};
+    const cleanItems = items
+      .filter(x => x && typeof x.name === "string" && x.name.trim())
+      .slice(0, 250)
+      .map(x => ({
+        name: x.name.trim().slice(0, 140),
+        brand: String(x.brand || "Imported pack").slice(0, 80),
+        code: String(x.code || "").replace(/\D/g, "").slice(0, 14),
+        ingredients: String(x.ingredients || "Imported produce entry (check pack).").slice(0, 1000),
+        declaredVegan: Boolean(x.declaredVegan),
+        declaredVeg: Boolean(x.declaredVeg),
+        source: "Imported JSON pack (unverified)"
+      }));
+    const cleanBarcodes = {};
+    for (const [k, v] of Object.entries(barcodes)) {
+      const digits = String(k).replace(/\D/g, "");
+      if (/^\d{6,14}$/.test(digits) && v && typeof v.ingredients === "string") {
+        cleanBarcodes[digits] = { name: String(v.name || `Product ${digits}`).slice(0, 140), ingredients: v.ingredients.slice(0, 1000) };
+      }
+    }
+    store.set(PACK_KEY, { items: cleanItems, barcodes: cleanBarcodes });
+    if (raw?.customBarcodes && typeof raw.customBarcodes === "object") {
+      const cur = store.get("vb_custom_barcodes", {});
+      store.set("vb_custom_barcodes", { ...cur, ...raw.customBarcodes });
+    }
+    $("packStatus").textContent = `Imported ${cleanItems.length} items and ${Object.keys(cleanBarcodes).length} barcode notes.`;
+    toast("Imported local UK pack");
+  } catch (_) {
+    $("packStatus").textContent = "Could not import JSON pack: invalid file format.";
+    toast("Invalid JSON pack");
+  }
+}
+
+// ===== DRINKS, PRODUCE & RETAIL =====
+function retailRecord(entry) {
+  return {
+    name: entry.name,
+    brand: entry.brand || entry.retailer,
+    code: entry.barcodes?.[0] || "",
+    ingredients: entry.ingredients,
+    source: entry.lastReviewed ? `${entry.source} · reviewed ${entry.lastReviewed}` : entry.source,
+    declaredVegan: Boolean(entry.declaredVegan),
+    declaredVeg: Boolean(entry.declaredVeg),
+    nonVegan: Boolean(entry.nonVegan),
+    nonVeg: Boolean(entry.nonVeg),
+    retail: true
+  };
+}
+function findUkRetail(text, barcode) {
+  const q = (text || "").trim();
+  const entry = UK_RETAIL_DATABASE.find(d => (barcode && d.barcodes?.includes(barcode)) || (q && d.match.test(q)));
+  return entry ? retailRecord(entry) : null;
+}
+function drinkRecord(entry) {
+  return {
+    name: entry.name, ingredients: entry.notes, source: "Built-in drinks notes",
+    declaredVegan: entry.declaredVegan, declaredVeg: entry.declaredVeg, curated: true, depends: Boolean(entry.depends)
+  };
+}
+function findDrink(text, barcode) {
+  const q = (text || "").trim();
+  const entry = BARNIVORE_DATABASE.find(d => (barcode && d.barcodes.includes(barcode)) || (q && d.match.test(q)));
+  return entry ? drinkRecord(entry) : null;
+}
+
+// ===== DIETARY ENGINE =====
+const FLAVOUR_ITEM = /(?:(?:smoky|cured|streaky|crispy|sweet|roasted|grilled|bbq|barbecue|spicy|tangy|herbed|garlic|onion|cheese(?:\s*(?:&|and)\s*onion)?|salt\s*(?:&|and)\s*vinegar|vegan|plant[- ]based)\s+)*(?:bacon|ham|gammon|sausage|chorizo|salami|pepperoni|beef|steak|brisket|chicken|poultry|turkey|duck|goose|pork|lamb|mutton|venison|anchov(?:y|ies)|prawn|shrimp|crab|lobster|salmon|tuna|cod|haddock|sardine|mackerel|seafood|fish|cheese|cheddar|parmesan|mozzarella|butter|milk|cream|honey)/i;
+const FLAVOUR_TAIL = /[\s-]+(?:flavour(?:ing|s|ed)?|flavor(?:ing|s|ed)?|seasoning(?:s)?|aroma|taste|style|type)(?=\b|[.,;()\]]|$)/i;
+const FLAVOUR_PHRASE = new RegExp(`\\b${FLAVOUR_ITEM.source}${FLAVOUR_TAIL.source}`, "gi");
+const HAS_FLAVOUR_PHRASE = new RegExp(FLAVOUR_PHRASE.source, "i");
+
+const MEAT_WORDS = "chicken|beef|bacon|ham|pork|sausages?|mince|burgers?|duck|fish|tuna|salmon|turkey|lamb|steak|chorizo|pepperoni|gelatine?|meat";
+const DAIRY_WORDS = "cheese|parmesan|cheddar|mozzarella|feta|butter|milk|cream|yogh?urt|mayo(?:nnaise)?|egg|honey";
+const PLANTS = "coconut|oat|soya?|almond|rice|hazelnut|cashew|pea|hemp|potato|quinoa|spelt|barley|flax|macadamia|walnut|pistachio|tiger ?nut|plant[- ]based|vegan|dairy[- ]free";
+const ANIMAL_LIST = "(?:milk|eggs?|dairy|lactose|gelatine?|meat|fish|honey|isinglass|carmine|cochineal|e[ -]?120|animal[- ](?:products?|ingredients?|derivatives?|fats?|rennet)|shellfish|crustaceans)";
+const VEG_SOURCE = "(?:vegetable|plant|soya?|sunflower|rapeseed|palm)";
+const UNCLEAR_ADDITIVE = "(?:mono[- ]?\\s*and\\s*di[- ]?glycerides?(?: of fatty acids)?|glycer(?:ol|ine|in)|lecithins?|e[ -]?4\\d\\d[a-f]?|e[ -]?322|magnesium stearate|stearic acid)";
+
+const SCRUB = [
+  /\b(?:may (?:also )?contain|traces of|(?:made|produced|packed|prepared|manufactured)(?: [\w-]+){0,4} (?:in|on) (?:a |an |the )?(?:factory|facility|bakery|kitchen|site|line|environment|premises)|peut (?:également )?contenir|pu[òo] contenere|kann(?: [\wäöü]+){0,3} spuren|puede contener|może zawierać|kan(?: ook)? sporen|pode conter)[^.;\n]*/g,
+  /\bnot suitable for [^.;\n]{0,40}allerg(?:y|ies|ic)[^.;\n]*/g,
+  /\b(?:for )?allergens?\b[^.\n]*\bin bold\b/g,
+  new RegExp(`\\b(?:free (?:from|of)|contains? no|does not contain|without|no added|no)\\s*:?\\s+${ANIMAL_LIST}(?:\\s*(?:,|and|or|nor|&)\\s*${ANIMAL_LIST})*`, "g"),
+  new RegExp(`\\b${ANIMAL_LIST}[- ]free\\b`, "g"),
+  new RegExp(`\\b(?:vegan|vegetarian|veggie|plant[- ]based|meat[- ]free|mock|soya?|quorn|vegetable)\\s+['"‘’“”]?(?:${MEAT_WORDS})\\b`, "g"),
+  new RegExp(`\\b(?:${PLANTS})[ -]['"‘’“”]?(?:${DAIRY_WORDS})\\b`, "g"),
+  /\b(?:lait|latte|leche) (?:de|di) (?:coco|cocco|soja|soia|amande|mandorla|almendra|avoine|avena|riso|riz|arroz)\b/g,
+  /\b(?:cocoa|cacao|peanut|shea|nut|sunflower|seed|apple|mango|kokum)[ -](?:seed )?butter\b/g,
+  /\((?:shea|cocoa|cacao|mango)\)\s*(?:seed\s+)?butter\b/g,
+  /\bcream\s*\((?:coconut|soya?|oat)\)/g,
+  /\bcream of tartar\b|\bcream (?:crackers?|soda)\b|\bbutter[ -]?beans?\b|\bmilk thistle\b|\bbeef tomato(?:es)?\b|\bcrab[ -]apples?\b|\blamb'?s lettuce\b|\b(?:chicken|hen) of the woods\b|\boyster mushrooms?\b|\bvegetable suet\b|\bsuet \(vegetable\)/g,
+  /\bcochineal red(?: a)?\b/g,
+  /\b(?:from|product of|origin:?|grown in|packed in) turkey\b/g,
+  /\b(?:apricots?|sultanas?|raisins?|currants?|hazelnuts?|figs?|oregano|bay leaves|lemons?|chickpeas|lentils|pistachios|cherries|tomato(?:es)?|peppers?|bulgur)\s*\([^)]*\bturkey\b[^)]*\)/g,
+  new RegExp(`\\b${VEG_SOURCE}(?:[- ]based| derived| origin)?\\s+${UNCLEAR_ADDITIVE}`, "g"),
+  new RegExp(`\\b${UNCLEAR_ADDITIVE}\\s*[(\\[]\\s*(?:from\\s+)?${VEG_SOURCE}[^)\\]]*[)\\]]`, "g")
+];
+
+function scrub(text) {
+  const blank = m => " ".repeat(m.length);
+  let out = text.toLowerCase();
+  for (const rx of SCRUB.slice(0, 3)) out = out.replace(rx, blank);
+  out = out.replace(FLAVOUR_PHRASE, blank);
+  for (const rx of SCRUB.slice(3)) out = out.replace(rx, blank);
+  return out;
+}
+
+const NEGATED = /\b(not|isn't|aren't|un)\s*(suitable for (vegans?|vegetarians?)|vegan[- ]friendly|certified vegan)\b/g;
+
+function decide(flags, claimVeg, claimVegan, noData) {
+  const has = s => flags.some(f => f.status === s);
+  if (has("not_veg")) return "not_veg";
+  if (claimVegan) return has("veg_not_vegan") ? "veg_not_vegan" : "vegan";
+  if (claimVeg) return "veg_not_vegan";
+  if (flags.some(f => f.status === "ambiguous" && !f.veganOnly)) return "ambiguous";
+  if (has("veg_not_vegan")) return "veg_not_vegan";
+  if (has("ambiguous")) return "ambiguous";
+  return noData ? "unknown" : "vegan";
+}
+
+function analyzeSingleSource(rec) {
+  const flags = [];
+  const detailed = !rec.noData && (rec.ingredients || "").trim().length > 15;
+  const done = (veg, vegan) => ({ verdict: decide(flags, veg, vegan, rec.noData), flags, explicitlyVegetarian: veg, explicitlyVegan: vegan, hasDetailedIngredients: detailed });
+
+  if (rec.curated) {
+    if (rec.depends) {
+      flags.push({ code: "Finings", name: "Depends on the version", status: "ambiguous", reason: rec.ingredients });
+      return done(false, false);
+    }
+    if (!rec.declaredVeg) flags.push({ code: "Finings", name: "Not vegetarian", status: "not_veg", reason: rec.ingredients });
+    else if (!rec.declaredVegan) flags.push({ code: "Drink", name: "Not vegan", status: "veg_not_vegan", reason: rec.ingredients });
+    return done(rec.declaredVeg, rec.declaredVegan);
+  }
+
+  const name = (rec.name || "").toLowerCase();
+  const raw = rec.noData ? "" : [rec.originalText ?? rec.ingredients, rec.glossText, rec.apiText].filter(Boolean).join("\n").toLowerCase();
+  const text = scrub(raw);
+  const all = `${name} ${text}`;
+  const claims = all.replace(NEGATED, " ");
+
+  const vegan = Boolean(rec.declaredVegan) || /\b(suitable for vegans|vegan friendly|vegan-friendly|vegan society|certified vegan)\b/.test(claims);
+  const vegetarian = vegan || Boolean(rec.declaredVeg) || /\b(suitable for vegetarians|vegetarian society)\b/.test(claims);
+  const safeRennet = vegetarian || /\b(vegetarian rennet|microbial rennet|non-animal rennet|vegetable rennet|fermentation-produced chymosin|fpc|vegetarian (?:[\w-]+ ){0,3}cheese)\b/.test(claims);
+
+  const escRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pdo = PDO_ANIMAL_RENNET_CHEESES.find(c => new RegExp(`(?:^|[^a-z0-9])${escRx(c)}(?:$|[^a-z0-9])`, "i").test(all));
+  if (pdo && !safeRennet) {
+    flags.push({ code: "PDO / DOP", name: `Protected cheese (${pdo})`, status: "not_veg", reason: "Protected-origin cheeses of this kind are made with traditional animal rennet." });
+  }
+  if (!safeRennet && /\bpesto\b/.test(all) && /\b(parmigiano|parmesan|pecorino|grana padano)\b/.test(all)) {
+    flags.push({ code: "Rennet", name: "Pesto with hard cheese", status: "not_veg", reason: "Parmigiano Reggiano, Grana Padano and Pecorino are usually made with animal rennet." });
+  }
+  const scanned = text.replace(/\b(without|no|free from)\s+(isinglass|gelatine?|carmine|cochineal|e120)\b|\b(isinglass|gelatine?)[- ]free\b/g, " ");
+  for (const rule of RULES_DATABASE) {
+    if (vegan && rule.status === "ambiguous") continue;
+    if (safeRennet && (rule.id === "animal-rennet" || rule.id === "parmesan" || rule.id === "cheese-rennet")) continue;
+    if (rule.id === "cheese-rennet" && flags.some(f => f.status === "not_veg")) continue;
+    if (rule.patterns.some(rx => rx.test(scanned))) flags.push(rule);
+  }
+  if (/\b(rennet|caglio|présure|cuajo|podpuszczka|stremsel)\b/.test(all) && !safeRennet && !flags.some(f => f.id === "animal-rennet" || f.code === "PDO / DOP")) {
+    flags.push({ code: "Rennet", name: "Rennet of unknown source", status: "ambiguous", reason: "The label says rennet without saying whether it is microbial or animal." });
+  }
+  const drinkText = all.replace(/\b(wine|cider) vinegar\b|\bbitter (orange|chocolate|almond)s?\b|\b(ginger|root) (beer|ale)\b/g, " ");
+  if (!flags.length && !vegetarian && /\b(wine|vino|vin|bier|beer|lager|ale|bitter|stout|cider|cidre|prosecco|champagne|perry)\b/.test(drinkText)) {
+    flags.push({ code: "Finings", name: "Drink finings not stated", status: "ambiguous", reason: "Breweries and wineries don't have to list fining agents such as isinglass, gelatine, egg or casein." });
+  }
+  if (rec.nonVeg && !flags.some(f => f.status === "not_veg")) {
+    flags.push({ code: "Database", name: "Marked non-vegetarian", status: "not_veg", reason: `${rec.source} marks this product as non-vegetarian.` });
+  } else if (rec.nonVegan && !flags.some(f => f.status !== "ambiguous")) {
+    flags.push({ code: "Database", name: "Marked non-vegan", status: "veg_not_vegan", reason: `${rec.source} marks this product as non-vegan.` });
+  }
+  if (!vegan && rec.untranslated) {
+    flags.push({ code: "Language", name: "Not translated yet", status: "ambiguous", reason: "The ingredients aren't in English and haven't been translated in full." });
+  } else if (!vegan && !rec.noData && rec.lc && rec.lc !== "en" && !LC_LANG[rec.lc]) {
+    flags.push({ code: "Language", name: "Language we can't read", status: "ambiguous", reason: "Check the pack: these ingredients are in a language the checker doesn't support." });
+  }
+  if (!vegetarian && HAS_FLAVOUR_PHRASE.test(raw) && !flags.some(f => f.status === "not_veg")) {
+    flags.push({ code: "Flavouring", name: "Contains flavouring / seasoning", status: "ambiguous", reason: "Flavourings named after meat, dairy, or honey aren't automatically animal-derived, though some can be. Check the label for a V or Ve mark." });
+  }
+  if (rec.poorScan) {
+    flags.push({ code: "Photo", name: "The photo was hard to read", status: "ambiguous", reason: "Some words may be wrong or missing. Retake it closer and in better light." });
+  }
+  return done(vegetarian, vegan);
+}
+
+function computeCrossReferencedVerdict(records) {
+  const all = records.map(r => ({ ...r, ...analyzeSingleSource(r) }));
+  const evaluated = all.filter(e => e.verdict !== "unknown");
+  if (!evaluated.length) return { overallVerdict: "unknown", mergedFlags: [], evaluated: all, conflicts: [] };
+
+  let primary = evaluated;
+  const exact = primary.filter(e => !e.nameMatch);
+  if (exact.some(e => e.hasDetailedIngredients || e.curated)) primary = exact;
+  const local = primary.filter(e => !e.us);
+  if (local.some(e => e.hasDetailedIngredients)) primary = local;
+  const sideline = evaluated.filter(e => !primary.includes(e));
+
+  const claimVegan = primary.some(e => e.explicitlyVegan);
+  const claimVeg = primary.some(e => e.explicitlyVegetarian);
+  let mergedFlags = [...new Map(primary.flatMap(e => e.flags).map(f => [`${f.code}|${f.name}`, f])).values()];
+  if (claimVegan) mergedFlags = mergedFlags.filter(f => f.status !== "ambiguous");
+  let overallVerdict = decide(mergedFlags, claimVeg, claimVegan, false);
+  if (overallVerdict === "vegan" && primary.every(e => e.nameMatch)) {
+    overallVerdict = "ambiguous";
+    mergedFlags.push({ code: "Match", name: "Found by name only", status: "ambiguous", reason: "No database had ingredients for this exact barcode. These come from a product with the same name." });
+  }
+
+  const conflicts = [];
+  const bad = primary.find(e => e.verdict === "not_veg");
+  const ok = primary.find(e => e.verdict === "vegan" || e.verdict === "veg_not_vegan");
+  const veg = primary.find(e => e.verdict === "vegan");
+  const dairy = primary.find(e => e.verdict === "veg_not_vegan" && e.flags.some(f => f.status === "veg_not_vegan"));
+  if (bad && ok) conflicts.push(`Sources disagree. ${bad.source} flags something non-vegetarian, but ${ok.source} doesn't.`);
+  else if (dairy && veg) conflicts.push(`Sources disagree. ${dairy.source} says it isn't vegan, but ${veg.source} doesn't.`);
+  const differs = sideline.find(e => e.verdict === "not_veg" && overallVerdict !== "not_veg");
+  if (differs) conflicts.push(`${differs.source} lists something non-vegetarian. It may be a different recipe or product, so check the pack.`);
+
+  const anyNotVeg = overallVerdict === "not_veg";
+  const anyDairyOrEgg = mergedFlags.some(f => f.status === "veg_not_vegan");
+  const ambiguous = overallVerdict === "ambiguous";
+  const detailed = primary.some(e => e.hasDetailedIngredients);
+  const detailedCount = evaluated.filter(e => e.hasDetailedIngredients).length;
+  const independentSources = new Set(evaluated.map(e => norm(e.hasDetailedIngredients ? e.ingredients : e.source))).size;
+  const agree = independentSources >= 2 && !conflicts.length;
+  const coverage = (detailed ? 8 : 0) + Math.min(6, Math.max(0, independentSources - 1) * 3) + (agree ? 3 : 0);
+  const clamp = n => Math.min(95, Math.max(1, Math.round(n)));
+
+  let vegCertainty, veganCertainty;
+  if (anyNotVeg) vegCertainty = conflicts.length ? 18 : 2;
+  else if (ambiguous) vegCertainty = agree ? 64 : 48;
+  else vegCertainty = clamp(66 + (claimVeg || claimVegan ? 12 : 0) + coverage - (conflicts.length ? 24 : 0));
+
+  if (anyNotVeg) veganCertainty = conflicts.length ? 12 : 1;
+  else if (anyDairyOrEgg) veganCertainty = conflicts.length ? 14 : 2;
+  else if (ambiguous) veganCertainty = agree ? 58 : 42;
+  else veganCertainty = clamp(62 + (claimVegan ? 15 : claimVeg ? -10 : 0) + coverage - (conflicts.length ? 26 : 0));
+
+  return { overallVerdict, mergedFlags, evaluated, conflicts, vegCertainty, veganCertainty, detailedCount, independentSources, hasDetailedIngredients: detailed, notVegan: anyNotVeg || anyDairyOrEgg };
+}
+
+// ===== PRODUCT SOURCES =====
+function parseOffProduct(p, code, source) {
+  const name = p.product_name_en || p.product_name || `Product ${code}`;
+  const english = (p.ingredients_text_en || "").trim();
+  let base = english || (p.ingredients_text || "").trim();
+  let lc = english ? "en" : p.lang || "";
+  if (!base) for (const c of Object.values(LANG_CODES)) {
+    const t = (p[`ingredients_text_${c}`] || "").trim();
+    if (t) { base = t; lc = c; break; }
+  }
+  const labels = p.labels_tags || [];
+  const analysis = p.ingredients_analysis_tags || [];
+  const brands = Array.isArray(p.brands) ? p.brands[0] : String(p.brands || "").split(",")[0];
+  const originTags = (p.origins_tags || []).map(t => t.replace(/^en:/, "")).join(", ");
+  const embTags = (p.emb_codes_tags || []).map(t => t.replace(/^en:/, "")).join(", ");
+  const contextNote = [originTags && `Origin: ${originTags}`, embTags && `Mark: ${embTags}`].filter(Boolean).join(" · ");
+  const rec = {
+    name, source, code, brand: String(brands || "").trim(),
+    img: offImage(p), quantity: String(p.quantity || "").trim().slice(0, 24),
+    uk: Array.isArray(p.countries_tags) ? p.countries_tags.includes("en:united-kingdom") : undefined,
+    lc, drink: isDrink(p),
+    ingredients: (base || "No ingredient list on file.") + (contextNote ? ` [${contextNote}]` : ""),
+    noData: !base,
+    declaredVegan: labels.includes("en:vegan"),
+    declaredVeg: labels.includes("en:vegetarian"),
+    nonVegan: analysis.includes("en:non-vegan"),
+    nonVeg: analysis.includes("en:non-vegetarian")
+  };
+  if (!base && !rec.declaredVegan && !rec.declaredVeg && !p.product_name) return null;
+  return rec;
+}
+const OFF_BASE_FIELDS = "code,product_name,product_name_en,brands,lang,ingredients_text,ingredients_text_en,labels_tags,ingredients_analysis_tags,categories_tags,origins_tags,emb_codes_tags";
+const OFF_FIELDS = `${OFF_BASE_FIELDS},image_front_small_url,image_small_url,selected_images,quantity,countries_tags`;
+// Product photo: the classic APIs return a ready-made URL; Search-a-licious may only return selected_images.
+function offImage(p) {
+  const direct = p.image_front_small_url || p.image_small_url || p.image_front_thumb_url || p.image_thumb_url;
+  if (typeof direct === "string" && /^https?:/.test(direct)) return direct;
+  const front = p.selected_images?.front;
+  for (const size of [front?.small, front?.thumb, front?.display]) {
+    if (!size || typeof size !== "object") continue;
+    const url = size.en || Object.values(size).find(u => typeof u === "string");
+    if (typeof url === "string" && /^https?:/.test(url)) return url;
+  }
+  return "";
+}
+const isDrink = p => (p.categories_tags || []).some(t => /en:(beverages|alcoholic-beverages)\b/.test(t));
+const titleCase = t => String(t || "").toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+const bare = c => String(c || "").replace(/\D/g, "").replace(/^0+/, "");
+
+const health = new Map();
+const available = id => (health.get(id)?.until || 0) < Date.now();
+async function ask(id, url, ms = 6000) {
+  if (!available(id)) throw new Error("paused");
+  const core = FACTS.some(f => f[0] === id);
+  let err;
+  for (let attempt = 0; attempt < (core ? 2 : 1); attempt++) {
+    try {
+      const data = await getJSON(url, attempt ? Math.min(ms, 4500) : ms);
+      health.delete(id);
+      return data;
+    } catch (e) {
+      err = e;
+      if (e.status || navigator.onLine === false) break;
+    }
+  }
+  if (navigator.onLine !== false) {
+    const h = health.get(id) || { fails: 0, until: 0 };
+    h.fails++;
+    if (err.status === 429 || err.status === 402) h.until = Date.now() + (core ? 60e3 : 60 * 60e3);
+    else if (h.fails >= 2) h.until = Date.now() + (core ? 30e3 : 5 * 60e3);
+    health.set(id, h);
+  }
+  throw err;
+}
+
+// #2: UK Open Food Facts mirror first, then world/products/beauty/pet
+const FACTS = [
+  ["offuk", "uk.openfoodfacts.org", "Open Food Facts UK"],
+  ["off", "world.openfoodfacts.org", "Open Food Facts"],
+  ["opf", "world.openproductsfacts.org", "Open Products Facts"],
+  ["obf", "world.openbeautyfacts.org", "Open Beauty Facts"],
+  ["opff", "world.openpetfoodfacts.org", "Open Pet Food Facts"]
+];
+function gtinCheckDigit(body) {
+  return (10 - ([...body].reverse().reduce((t, d, i) => t + Number(d) * (i % 2 ? 1 : 3), 0) % 10)) % 10;
+}
+function barcodeVariants(code) {
+  const out = [code];
+  const add = c => { if (/^(\d{8}|\d{12,14})$/.test(c) && !out.includes(c)) out.push(c); };
+  if (code.length === 13 && code[0] === "0") add(code.slice(1));
+  if (code.length === 12) add("0" + code);
+  if (code.length === 14) {
+    const body = code.slice(1, 13), inner = body + gtinCheckDigit(body);
+    add(inner);
+    if (inner[0] === "0") add(inner.slice(1));
+  }
+  return out;
+}
+const OFF_PRODUCT_FIELDS = `${OFF_BASE_FIELDS},image_front_small_url,image_small_url,quantity,countries_tags,${Object.values(LANG_CODES).map(c => `ingredients_text_${c}`).join(",")}`;
+async function factsByBarcode([id, host, label], code) {
+  for (const c of barcodeVariants(code)) {
+    const data = await ask(id, `https://${host}/api/v2/product/${c}.json?fields=${OFF_PRODUCT_FIELDS}`);
+    if (data.status === 1 && data.product) return parseOffProduct(data.product, c, label);
+  }
+  return null;
+}
+
+// --- Optional US fallback sources ---
+function usdaRecord(f) {
+  const text = (f.ingredients || "").trim();
+  return { name: titleCase(f.description), brand: titleCase(f.brandName || f.brandOwner), code: f.gtinUpc || "", source: "USDA (US label)", us: true, lc: "en", drink: /beverage|drink|soda|juice|water|beer|wine/i.test(f.brandedFoodCategory || ""), ingredients: text || "No ingredient list on file.", noData: !text };
+}
+async function usdaSearch(query, size) {
+  const key = store.get("vb_usda_key", "") || "DEMO_KEY";
+  const data = await ask("usda", `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(key)}&query=${encodeURIComponent(query)}&dataType=Branded&pageSize=${size}`, 7000);
+  return data.foods || [];
+}
+async function usdaByBarcode(code) {
+  const hit = (await usdaSearch(code, 5)).find(f => bare(f.gtinUpc) === bare(code));
+  return hit ? usdaRecord(hit) : null;
+}
+const DSLD = "https://api.ods.od.nih.gov/dsld/v9";
+function dsldStub(hit) {
+  const x = hit._source || {};
+  return { name: x.fullName || "Supplement", brand: x.brandName || "", code: "", dsldId: hit._id, source: "NIH supplement labels (US)", us: true, lc: "en", ingredients: "No ingredient list on file.", noData: true };
+}
+async function dsldLabel(id, code = "") {
+  const x = await ask("dsld", `${DSLD}/label/${encodeURIComponent(id)}`, 7000);
+  if (code && bare(x.upcSku) !== bare(code)) return null;
+  const names = [];
+  const walk = rows => (rows || []).forEach(r => { if (r?.name) names.push(r.name); walk(r?.nestedRows); });
+  walk(x.ingredientRows);
+  const other = x.otheringredients || x.otherIngredients;
+  walk(other?.ingredients);
+  if (!names.length && other?.text) names.push(other.text);
+  return { name: x.fullName || "Supplement", brand: x.brandName || "", code: bare(x.upcSku), source: "NIH supplement labels (US)", us: true, lc: "en", ingredients: names.join(", ") || "No ingredient list on file.", noData: !names.length };
+}
+async function dsldByBarcode(code) {
+  const upc = bare(code).padStart(12, "0");
+  if (upc.length !== 12) return null;
+  const spaced = `${upc[0]} ${upc.slice(1, 6)} ${upc.slice(6, 11)} ${upc[11]}`;
+  const data = await ask("dsld", `${DSLD}/search-filter?q=${encodeURIComponent(`"${spaced}"`)}&size=3`, 7000);
+  const hit = data.hits?.[0];
+  return hit ? dsldLabel(hit._id, code) : null;
+}
+function spoonRecord(x, code) {
+  if (!x?.title) return null;
+  const text = x.ingredientList || (x.ingredients || []).map(i => i.name).join(", ");
+  return { name: x.title, brand: x.brand || "", code, source: "Spoonacular", us: true, lc: "en", ingredients: text || "No ingredient list on file.", noData: !text };
+}
+async function spoonByBarcode(code) {
+  const key = store.get("vb_spoon_key", "");
+  if (!key) return null;
+  return spoonRecord(await ask("spoon", `https://api.spoonacular.com/food/products/upc/${code}?apiKey=${encodeURIComponent(key)}`), code);
+}
+async function spoonProduct(id) {
+  const key = store.get("vb_spoon_key", "");
+  if (!key) return null;
+  return spoonRecord(await ask("spoon", `https://api.spoonacular.com/food/products/${encodeURIComponent(id)}?apiKey=${encodeURIComponent(key)}`), "");
+}
+function edamamRecord(f, code = "") {
+  const text = f.foodContentsLabel || "";
+  return { name: titleCase(f.label), brand: f.brand || "", code, source: "Edamam", us: true, lc: "en", ingredients: text.replace(/;/g, ",") || "No ingredient list on file.", noData: !text };
+}
+async function edamamByBarcode(code) {
+  const id = store.get("vb_edamam_id", ""), key = store.get("vb_edamam_key", "");
+  if (!id || !key) return null;
+  const data = await ask("edamam", `https://api.edamam.com/api/food-database/v2/parser?app_id=${encodeURIComponent(id)}&app_key=${encodeURIComponent(key)}&upc=${code}`);
+  const f = data.hints?.[0]?.food;
+  return f ? edamamRecord(f, code) : null;
+}
+async function upcItemName(code) {
+  const item = (await ask("upc", `https://api.upcitemdb.com/prod/trial/lookup?upc=${code}`, 3000)).items?.[0];
+  return item?.title ? { name: item.title, brand: item.brand || "", code, ingredients: "No ingredient list on file.", noData: true, source: "UPCitemdb" } : null;
+}
+
+const offList = (list, source = "Open Food Facts") => (list || []).map(p => parseOffProduct(p, p.code || "", source)).filter(Boolean);
+const wordsOnly = q => q.replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
+
+const RETAILERS = [
+  { name: "Waitrose", re: /\bwaitrose(?: (?:and|&) partners)?\b|\bduchy organic\b/, brand: "waitrose", tags: ["waitrose", "waitrose-partners", "essential-waitrose", "waitrose-no-1", "duchy-organic", "waitrose-love-life"], link: q => `https://www.waitrose.com/ecom/shop/search?&searchTerm=${q}` },
+  { name: "Tesco", re: /\btesco\b/, brand: "tesco", tags: ["tesco", "tesco-finest", "tesco-free-from", "tesco-plant-chef", "plant-chef", "tesco-organic"], link: q => `https://www.tesco.com/groceries/en-GB/search?query=${q}` },
+  { name: "Sainsbury's", re: /\bsainsburys?\b/, brand: "sainsbury-s", tags: ["sainsbury-s", "by-sainsbury-s", "taste-the-difference", "sainsbury-s-free-from"], link: q => `https://www.sainsburys.co.uk/gol-ui/SearchResults/${q}` },
+  { name: "M&S", re: /\bm ?& ?s\b|\bm and s\b|\bmarks ?(?:&|and)? ?spencer\b/, brand: "marks-spencer", tags: ["marks-spencer", "m-s", "m-s-food", "m-s-plant-kitchen", "plant-kitchen"], link: q => `https://www.marksandspencer.com/search?searchTerm=${q}` },
+  { name: "Ocado", re: /\bocado\b/, brand: "ocado", tags: ["ocado", "ocado-organic"], link: q => `https://www.ocado.com/search?entry=${q}` },
+  { name: "Asda", re: /\basda\b/, brand: "asda", tags: ["asda", "asda-extra-special", "just-essentials", "asda-plant-based"], link: q => `https://groceries.asda.com/search/${q}` },
+  { name: "Morrisons", re: /\bmorrisons?\b/, brand: "morrisons", tags: ["morrisons", "morrisons-the-best", "morrisons-market-street"], link: q => `https://groceries.morrisons.com/search?entry=${q}` },
+  { name: "Aldi", re: /\baldi\b/, brand: "aldi", tags: ["aldi", "specially-selected", "nature-s-pick"] },
+  { name: "Lidl", re: /\blidl\b/, brand: "lidl", tags: ["lidl", "deluxe", "vemondo"] },
+  { name: "Co-op", re: /\bco-?op(?:erative)?\b/, brand: "co-op", tags: ["co-op", "coop", "co-op-irresistible"] },
+  { name: "Iceland", re: /\biceland\b/, brand: "iceland", tags: ["iceland", "iceland-luxury"] }
+];
+function parseRetailer(q) {
+  const t = String(q || "").toLowerCase().replace(/[\u2019']/g, "");
+  for (const shop of RETAILERS) if (shop.re.test(t)) return { shop, rest: wordsOnly(t.replace(shop.re, " ")) };
+  return null;
+}
+function shopLinks(text, first = null) {
+  const q = encodeURIComponent(String(text).trim());
+  return RETAILERS.filter(r => r.link).sort((a, b) => (b === first) - (a === first)).map(r => [r.name, r.link(q)]);
+}
+function renderShopLinks(text, first = null) {
+  const box = $("shopLinks");
+  box.hidden = !text;
+  if (!text) { box.replaceChildren(); return; }
+  box.replaceChildren(
+    el("p", { className: "hint", textContent: "Not listed, or no ingredients? Open the shop's own page, copy the ingredients, then paste them under Paste ingredients." }),
+    el("div", { className: "chips" }, ...shopLinks(text, first).map(([textContent, href]) => el("a", { textContent, href, target: "_blank", rel: "noopener" })))
+  );
+}
+let richFields = true;
+async function salSearch(id, query) {
+  const url = fields => `https://search.openfoodfacts.org/search?q=${encodeURIComponent(query)}&page_size=30&fields=${fields}`;
+  const rich = richFields;
+  try {
+    return offList((await ask(id, url(rich ? OFF_FIELDS : OFF_BASE_FIELDS), 7000)).hits);
+  } catch (err) {
+    // If the search service rejects the photo/quantity fields, fall back to the original list for good.
+    if (rich && err.status >= 400 && err.status < 500 && err.status !== 429) {
+      richFields = false;
+      return offList((await ask(id, url(OFF_BASE_FIELDS), 7000)).hits);
+    }
+    throw err;
+  }
+}
+const legacySearch = (id, host, label) => async q =>
+  offList((await ask(id, `https://${host}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=15&fields=${OFF_FIELDS}`, 7000)).products, label);
+
+const SEARCHERS = {
+  salUK: q => salSearch("salUK", `(${wordsOnly(q)}) AND countries_tags:"en:united-kingdom"`),
+  sal: q => salSearch("sal", wordsOnly(q)),
+  salShop: async q => {
+    const hit = parseRetailer(q);
+    if (!hit) return [];
+    const filter = hit.shop.tags.map(t => `brands_tags:"${t}"`).join(" OR ");
+    return salSearch("salShop", hit.rest ? `(${hit.rest}) AND (${filter})` : `(${filter})`);
+  },
+  salStore: async q => {
+    const hit = parseRetailer(q);
+    if (!hit) return [];
+    const filter = `stores_tags:"${hit.shop.brand}"`;
+    return salSearch("salStore", hit.rest ? `(${hit.rest}) AND ${filter}` : filter);
+  },
+  offShop: async q => {
+    const hit = parseRetailer(q);
+    if (!hit) return [];
+    const terms = hit.rest ? `search_terms=${encodeURIComponent(hit.rest)}&` : "";
+    return offList((await ask("offShop", `https://world.openfoodfacts.org/cgi/search.pl?${terms}tagtype_0=brands&tag_contains_0=contains&tag_0=${encodeURIComponent(hit.shop.brand)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=${OFF_FIELDS}`, 7000)).products);
+  },
+  salAny: q => salSearch("salAny", `(${wordsOnly(q).split(" ").join(" OR ")})`),
+  offs: async q => offList((await ask("offs", `https://uk.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&sort_by=unique_scans_n&fields=${OFF_FIELDS}`, 7000)).products, "Open Food Facts UK"),
+  opfs: legacySearch("opfs", "world.openproductsfacts.org", "Open Products Facts"),
+  obfs: legacySearch("obfs", "world.openbeautyfacts.org", "Open Beauty Facts"),
+  opffs: legacySearch("opffs", "world.openpetfoodfacts.org", "Open Pet Food Facts"),
+  upcs: async q => ((await ask("upcs", `https://api.upcitemdb.com/prod/trial/search?s=${encodeURIComponent(q)}&match_mode=0&type=product`, 5000)).items || [])
+    .filter(i => i.title && (i.ean || i.upc))
+    .map(i => ({ name: i.title, brand: i.brand || "", code: i.ean || i.upc, source: "UPCitemdb", noData: true, ingredients: "No ingredient list on file." }))
+    .filter(r => relevance(q, r) >= .5),
+  spoon: async q => {
+    const key = store.get("vb_spoon_key", "");
+    const data = await ask("spoon", `https://api.spoonacular.com/food/products/search?query=${encodeURIComponent(q)}&number=8&apiKey=${encodeURIComponent(key)}`, 6000);
+    return (data.products || []).filter(p => p.title && p.id).map(p => ({ name: p.title, brand: "", code: "", spoonId: p.id, source: "Spoonacular", us: true, lc: "en", noData: true, ingredients: "No ingredient list on file." })).filter(r => relevance(q, r) >= .5);
+  },
+  edamam: async q => {
+    const id = store.get("vb_edamam_id", ""), key = store.get("vb_edamam_key", "");
+    const data = await ask("edamam", `https://api.edamam.com/api/food-database/v2/parser?app_id=${encodeURIComponent(id)}&app_key=${encodeURIComponent(key)}&ingr=${encodeURIComponent(q)}&category=packaged-foods`, 6000);
+    return (data.hints || []).map(h => h.food).filter(f => f?.label && f.foodContentsLabel).map(f => edamamRecord(f));
+  },
+  prices: async q => {
+    const word = q.split(/\s+/).sort((a, b) => b.length - a.length)[0];
+    const data = await ask("prices", `https://prices.openfoodfacts.org/api/v1/products?product_name__like=${encodeURIComponent(word)}&order_by=-unique_scans_n&size=30`, 6000);
+    return (data.items || []).filter(p => p.product_name && p.code).map(p => ({ name: p.product_name, brand: String(p.brands || "").split(",")[0], code: p.code, source: "Open Prices", noData: true, ingredients: "No ingredient list on file." })).filter(r => relevance(q, r) >= .5);
+  },
+  usda: async q => (await usdaSearch(q, 15)).map(usdaRecord),
+  dsld: async q => ((await ask("dsld", `${DSLD}/search-filter?q=${encodeURIComponent(q)}&size=8`, 7000)).hits || []).map(dsldStub).filter(r => relevance(q, r) === 1)
+};
+const WAVE_1 = ["salUK", "sal", "offs", "prices", "usda", "dsld"];
+const WAVE_2 = ["opfs", "obfs", "opffs", "upcs", "spoon", "edamam"];
+const SHOP_WAVE = ["salShop", "salStore", "offShop"];
+const SEARCH_NAMES = { salUK: "Open Food Facts (UK)", sal: "Open Food Facts", salShop: "Open Food Facts (shop brands)", salStore: "Open Food Facts (shop stores)", offShop: "Open Food Facts (classic, shop brand)", salAny: "Open Food Facts (any word)", offs: "Open Food Facts UK (classic)", prices: "Open Prices", usda: "USDA", dsld: "NIH supplements", opfs: "Open Products Facts", obfs: "Open Beauty Facts", opffs: "Open Pet Food Facts", upcs: "UPCitemdb", spoon: "Spoonacular", edamam: "Edamam" };
+const KEYED = { spoon: () => Boolean(store.get("vb_spoon_key", "")), edamam: () => Boolean(store.get("vb_edamam_id", "") && store.get("vb_edamam_key", "")) };
+const usable = id => available(id) && (!KEYED[id] || KEYED[id]());
+function relaxedQuery(q) {
+  const w = wordsOnly(q).split(" ").filter(Boolean);
+  if (w.length >= 3) return w.slice(0, -1).join(" ");
+  if (w.length === 2) return [...w].sort((a, b) => b.length - a.length)[0];
+  return "";
+}
+const northAmerican = code => code.length === 12 || (code.length === 13 && code[0] === "0");
+
+// ===== LOOKUPS =====
+let session = 0;
+let current = null;
+const DAY = 864e5;
+const CACHE_KEY = "vb_cache_v2";
+
+function startCheck(key, code = null) {
+  current = { id: ++session, key, code, records: [], pending: 0, shown: false, answered: 0, failed: false };
+  return current;
+}
+const live = s => s === current && s.id === session;
+
+function addRecord(s, rec) {
+  if (!rec || !live(s)) return;
+  if (rec.nameMatch && s.records.some(r => r.nameMatch && r.source === rec.source && norm(r.ingredients) === norm(rec.ingredients))) return;
+  const translate = prepareTranslation(rec);
+  const at = s.records.findIndex(r => r.source === rec.source && !r.nameMatch && !rec.nameMatch);
+  if (at >= 0) s.records[at] = rec; else s.records.push(rec);
+  show(s);
+  if (translate) track(s, translate());
+}
+function prepareTranslation(rec) {
+  if (rec.curated || rec.noData || rec.lc === "en" || rec.apiText) return null;
+  const { text, lang: guessed } = glossaryTranslate(rec.ingredients);
+  const lang = LC_LANG[rec.lc] || guessed;
+  if (!lang) return null;
+  Object.assign(rec, { originalText: rec.ingredients, glossText: text, lang, untranslated: true });
+  return () => onlineTranslate(rec.originalText, lang).then(t => { rec.apiText = t; rec.untranslated = false; });
+}
+function track(s, promise, label = "") {
+  s.pending++;
+  if (label) (s.asked ||= new Set()).add(label);
+  return promise.catch(err => {
+    if (err?.message !== "paused") { s.failed = true; if (label) (s.errored ||= new Set()).add(label); }
+    else if (label) (s.skipped ||= new Set()).add(label);
+  }).finally(() => {
+    s.pending--;
+    if (live(s) && s.shown) show(s);
+  });
+}
+function drinkFor(rec) {
+  const label = `${rec.brand || ""} ${rec.name || ""}`;
+  const hit = findDrink(label);
+  if (hit && hit.declaredVegan && /\b(honey|cream|milk)\b/i.test(label)) return null;
+  return hit;
+}
+const hasIngredients = s => s.records.some(r => !r.noData && !r.curated);
+
+async function lookupBarcode(raw, forceRefresh = false, seed = null) {
+  const code = String(raw || "").replace(/\D/g, "");
+  if (code.length < 6) { toast("That barcode looks too short. Check the digits."); return; }
+  if (code.length > 14) { toast("That barcode is too long. Check the digits and try again."); return; }
+  const s = startCheck(code, code);
+  s.pending++;
+  s.prefixInfo = inspectBarcodePrefix(code);
+
+  if (VERIFIED_UK_RECORDS[code] && realCode(code)) addRecord(s, { ...VERIFIED_UK_RECORDS[code] });
+  addRecord(s, findUkRetail("", code));
+  const savedRecords = store.get("vb_custom_barcodes", {});
+  const saved = savedRecords && typeof savedRecords === "object" ? savedRecords[code] : null;
+  if (saved) addRecord(s, { ...saved, source: "Your saved ingredients" });
+  const packBarcodes = getUserPack().barcodes;
+  if (packBarcodes[code]) addRecord(s, { ...packBarcodes[code], source: "Imported JSON pack (unverified)" });
+  addRecord(s, findDrink("", code));
+  if (seed) addRecord(s, { ...seed });
+
+  const cache = store.get(CACHE_KEY, {});
+  const hit = !forceRefresh && cache[code] && Date.now() - cache[code].at < 30 * DAY ? cache[code] : null;
+  if (hit) hit.records.forEach(r => addRecord(s, { ...r }));
+  const fresh = hit && Date.now() - hit.at < DAY;
+
+  if (!fresh) {
+    if (!s.records.length) toast("Checking UK & global databases", true);
+    const remote = [];
+    let coreFailed = false;
+    const run = (job, label = "") => track(s, job.then(rec => {
+      s.answered++;
+      if (!rec) return;
+      remote.push({ ...rec });
+      addRecord(s, rec);
+      if (rec.drink || rec.source === "UPCitemdb") addRecord(s, drinkFor(rec));
+    }), label);
+
+    const tried = new Set();
+    const once = (id, fn) => tried.has(id) || !available(id) ? null : (tried.add(id), run(fn(code), SEARCH_NAMES[id]));
+
+    FACTS.filter(f => !available(f[0])).forEach(f => (s.skipped ||= new Set()).add(f[2]));
+    const first = FACTS.filter(f => available(f[0])).map(f => run(factsByBarcode(f, code).catch(err => { coreFailed = true; throw err; }), f[2]));
+    if (northAmerican(code)) first.push(once("usda", usdaByBarcode), once("dsld", dsldByBarcode));
+
+    await Promise.race([Promise.allSettled(first), new Promise(r => setTimeout(r, 1500))]);
+    const second = () => [once("usda", usdaByBarcode), once("dsld", dsldByBarcode), once("spoon", spoonByBarcode), once("edamam", edamamByBarcode)];
+    const backup = live(s) && !hasIngredients(s) ? second() : [];
+    await Promise.allSettled([...first, ...backup]);
+    if (live(s) && !hasIngredients(s)) await Promise.allSettled(second());
+    if (live(s) && available("upc") && !s.records.some(r => r.name && !/^Product \d+$/.test(r.name))) await run(upcItemName(code), "UPCitemdb");
+    if (live(s)) await crossCheck(s, run);
+
+    if (remote.length) {
+      cache[code] = { at: Date.now() - (coreFailed ? DAY : 0), records: remote };
+      const newest = Object.entries(cache).sort((a, b) => b[1].at - a[1].at).slice(0, 150);
+      store.set(CACHE_KEY, Object.fromEntries(newest));
+    }
+  }
+
+  s.pending--;
+  if (!live(s)) return;
+  hideToast();
+  show(s, true);
+}
+
+async function crossCheck(s, run) {
+  const named = s.records.find(r => r.name && !/^Product \d+$/.test(r.name) && !r.curated);
+  if (!named) return;
+  const conflict = computeCrossReferencedVerdict(s.records).conflicts.length > 0;
+  if (hasIngredients(s) && !conflict) return;
+  const q = `${named.brand && !norm(named.name).includes(norm(named.brand)) ? named.brand + " " : ""}${named.name}`;
+  const same = r => !r.noData && relevance(q, r) === 1 && relevance(`${r.brand || ""} ${r.name}`, { name: q }) >= .75;
+  const ids = ["salUK", "sal", "offs", "usda", "edamam"].filter(usable);
+  await Promise.allSettled(ids.map(id => run(SEARCHERS[id](q).then(list => {
+    const match = list.find(r => same(r) && bare(r.code) !== bare(s.code));
+    return match ? { ...match, source: `${match.source}, matched by name`, nameMatch: true } : null;
+  }), SEARCH_NAMES[id])));
+}
+
+const norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ'’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+function stemWord(w) {
+  if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
+  if (w.length > 4 && /(?:ches|shes|xes|zes|oes)$/.test(w)) return w.slice(0, -2);
+  if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
+}
+function relevance(q, rec) {
+  const hayTokens = norm(`${rec.name} ${rec.brand || ""}`).split(" ").filter(Boolean).map(stemWord);
+  const haySet = new Set(hayTokens);
+  const words = norm(q).split(" ").filter(Boolean);
+  return words.filter(w => haySet.has(stemWord(w))).length / (words.length || 1);
+}
+// ----- Fuzzy matching, synonyms and ranking -----
+function editDistance(a, b, max) {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2 = null, prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, prev2[j - 2] + 1);
+      cur[j] = v;
+      if (v < low) low = v;
+    }
+    if (low > max) return max + 1;
+    prev2 = prev;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const allowedTypos = w => w.length >= 9 ? 2 : w.length >= 5 ? 1 : 0;
+
+// 1 = exact word, .82 = starts with it (typing in progress), .7 = within a typo or two
+function wordScore(w, tokens, isLast) {
+  const typos = allowedTypos(w);
+  let best = 0;
+  for (const t of tokens) {
+    if (t === w) return 1;
+    if (w.length >= 2 && t.startsWith(w) && (isLast || w.length >= 3)) best = Math.max(best, .82);
+    else if (typos && editDistance(w, t, typos) <= typos) best = Math.max(best, .7);
+  }
+  return best;
+}
+function matchInfo(q, rec) {
+  const words = norm(q).split(" ").filter(Boolean).map(stemWord);
+  if (!words.length) return { avg: 0, min: 0 };
+  const tokens = norm(`${rec.name} ${rec.brand || ""}`).split(" ").filter(Boolean).map(stemWord);
+  let sum = 0, min = 1;
+  words.forEach((w, i) => {
+    const s = wordScore(w, tokens, i === words.length - 1);
+    sum += s;
+    if (s < min) min = s;
+  });
+  return { avg: sum / words.length, min };
+}
+function rankScore(q, rec) {
+  const m = matchInfo(q, rec);
+  const nq = norm(q), nn = norm(rec.name);
+  let s = m.avg + (m.min >= .7 ? .15 : 0);
+  if (nq && nn.startsWith(nq)) s += .25;
+  else if (nq && nn.includes(nq)) s += .15;
+  if (!rec.noData) s += .5;
+  if (rec.uk) s += .25;
+  if (rec.img) s += .05;
+  if (rec.curated || rec.retail || rec.produce) s += .2;
+  return s - Math.min(.12, nn.length / 900);
+}
+const rank = (q, list, boost = () => 0) => list
+  .map((r, i) => ({ r, i, score: rankScore(q, r) + boost(r) }))
+  .sort((a, b) => b.score - a.score || a.i - b.i)
+  .map(x => x.r);
+
+// UK and US words for the same thing, so "aubergine" also finds "eggplant" labels
+const SYNONYMS = [
+  ["aubergine", "eggplant"], ["courgette", "zucchini"], ["coriander", "cilantro"], ["rocket", "arugula"],
+  ["swede", "rutabaga"], ["spring onion", "scallion"], ["prawn", "shrimp"], ["icing sugar", "powdered sugar"],
+  ["caster sugar", "superfine sugar"], ["double cream", "heavy cream"], ["tomato puree", "tomato paste"],
+  ["sweetcorn", "corn"], ["biscuit", "cookie"], ["crisps", "potato chips"], ["yoghurt", "yogurt"],
+  ["houmous", "hummus"], ["mangetout", "snow peas"], ["beetroot", "beet"], ["porridge oats", "rolled oats"],
+  ["chickpea", "garbanzo"], ["plain flour", "all purpose flour"], ["mayo", "mayonnaise"], ["doughnut", "donut"],
+  ["flavour", "flavor"], ["tinned", "canned"], ["cheese slices", "cheese singles"], ["sausage roll", "pigs in blankets"]
+];
+function altQueries(q) {
+  const text = ` ${norm(q)} `;
+  const out = [];
+  for (const [a, b] of SYNONYMS) {
+    for (const [from, to] of [[a, b], [b, a]]) {
+      const rx = new RegExp(` ${from}s? `);
+      if (rx.test(text)) { out.push(text.replace(rx, ` ${to} `).trim()); break; }
+    }
+    if (out.length >= 2) break;
+  }
+  return out;
+}
+
+// A small vocabulary for "did you mean": common UK brands and foods plus every name in the bundled lists
+const COMMON_WORDS = "quorn heinz hummus houmous oatly alpro cauldron tofu tempeh seitan falafel vegan vegetarian sausage burger cheese cheddar mozzarella pizza pasta noodles lentils chickpeas beans bread crisps walkers biscuits chocolate cadbury galaxy yoghurt yogurt butter margarine flora milk oat soya almond coconut coffee tea juice squash cider beer lager wine prosecco whisky vodka gin sweets jelly gummies marmite marmalade jam honey peanut cereal granola porridge flapjack pastry pie quiche soup sauce ketchup mayonnaise mustard stock gravy curry korma tikka masala dhal samosa bhaji pakora ramen sushi tortilla wrap bacon chicken beef pork lamb salmon tuna prawns plant kitchen finest waitrose tesco sainsburys morrisons asda aldi lidl iceland ocado essential organic free linda mccartney richmond mackies jusrol hellmanns branston colmans bisto oxo kallo ryvita hovis warburtons kingsmill nairns innocent tropicana robinsons ribena lucozade fanta sprite pepsi coca cola irn bru tango vimto haribo maynards skittles nestle kitkat twix mars snickers bounty maltesers smarties wotsits doritos pringles quavers hobnobs digestives oreo flapjacks cornflakes weetabix shreddies cheerios coco pops muesli".split(" ");
+let vocab = null;
+function getVocab() {
+  if (vocab) return vocab;
+  vocab = new Map();
+  const add = w => { if (w.length >= 3) vocab.set(stemWord(w), w); };
+  COMMON_WORDS.forEach(add);
+  const feed = t => norm(t).split(" ").forEach(add);
+  for (const d of [...BARNIVORE_DATABASE, ...UK_RETAIL_DATABASE, ...UK_PRODUCE_COFID_SUBSET]) { feed(d.name); feed(d.brand || ""); }
+  Object.values(VERIFIED_UK_RECORDS).forEach(r => feed(r.name));
+  return vocab;
+}
+function suggestSpelling(q) {
+  const v = getVocab();
+  let changed = false;
+  const fixed = norm(q).split(" ").filter(Boolean).map(w => {
+    const stem = stemWord(w), typos = allowedTypos(stem);
+    if (!typos || v.has(stem)) return w;
+    let best = null, bestD = typos + 1;
+    for (const [s, word] of v) {
+      const d = editDistance(stem, s, typos);
+      if (d < bestD) { bestD = d; best = word; }
+    }
+    if (best && bestD <= typos) { changed = true; return best; }
+    return w;
+  });
+  return changed ? fixed.join(" ") : "";
+}
+
+function localMatches(q) {
+  const ok = r => matchInfo(q, r).min >= .7;
+  const nq = norm(q);
+  const savedData = store.get("vb_custom_barcodes", {});
+  const saved = Object.entries(savedData && typeof savedData === "object" ? savedData : {})
+    .map(([code, r]) => ({ ...r, code, source: "Your saved ingredients" })).filter(ok);
+  const imported = getUserPack().items.filter(ok);
+  const foods = Object.entries(VERIFIED_UK_RECORDS)
+    .map(([code, r]) => ({ ...r, code: realCode(code) ? code : "" })).filter(ok);
+  const cofid = UK_PRODUCE_COFID_SUBSET
+    .filter(d => ok(d) || (nq && norm(d.name).includes(nq)))
+    .map(d => ({ ...d, brand: d.origin, uk: true, ingredients: `${d.ingredients} (${d.assurance})` }));
+  const exact = d => q.match(d.match)?.[0].length === q.length;
+  const retail = UK_RETAIL_DATABASE
+    .filter(d => exact(d) || ok(retailRecord(d)))
+    .map(d => ({ ...retailRecord(d), uk: true }));
+  const drinks = BARNIVORE_DATABASE.filter(d => exact(d) || ok(d))
+    .map(d => ({ ...drinkRecord(d), drink: true }));
+  return rank(q, [...saved, ...imported, ...foods, ...cofid, ...retail, ...drinks]).slice(0, 12);
+}
+
+function preview(rec) {
+  if (rec.noData) return ["unknown", rec.code || rec.dsldId ? "Tap to check" : "No ingredient list"];
+  if (rec.lc && rec.lc !== "en") return ["unknown", "Open to check"];
+  const v = computeCrossReferencedVerdict([{ ...rec }]).overallVerdict;
+  return [v, VERDICTS[v][2]];
+}
+
+const LANG_FLAG = { en: ["🌐", "EN"], fr: ["🇫🇷", "FR"], it: ["🇮🇹", "IT"], de: ["🇩🇪", "DE"], es: ["🇪🇸", "ES"], pl: ["🇵🇱", "PL"], nl: ["🇳🇱", "NL"], pt: ["🇵🇹", "PT"], tr: ["🇹🇷", "TR"], us: ["🇺🇸", "US"] };
+function recordLangBadge(rec) {
+  let code = rec.us ? "us" : (rec.lc ? String(rec.lc).toLowerCase().split(/[-_]/)[0] : "en");
+  const uk = !rec.us && rec.uk === true && code === "en";
+  const [flag, tag] = uk ? ["🇬🇧", "UK"] : (LANG_FLAG[code] || ["🌐", code.toUpperCase()]);
+  const title = uk ? "Sold in the UK" : code === "us" ? "US English" : (LC_LANG[code] || "English");
+  const badge = el("span", { className: "lang-badge", title }, `${flag} ${tag}`);
+  badge.setAttribute("aria-label", `Language: ${title}`);
+  return badge;
+}
+
+const PAGE = 10;
+let shownCount = PAGE;
+const pill = text => el("span", { className: "pill", textContent: text });
+
+const VERDICT_KEYS = ["vegan", "veg_not_vegan", "ambiguous", "not_veg", "unknown"];
+const FILTER_LABELS = { vegan: "Vegan", veg_not_vegan: "Veggie", ambiguous: "Check pack", not_veg: "Not veggie", unknown: "Unchecked" };
+const view = { rows: [], q: "", filter: "all", sort: "best", uk: false, loading: false, searched: false };
+const verdictCache = new WeakMap();
+function verdictOf(rec) {
+  let v = verdictCache.get(rec);
+  if (!v) { v = preview(rec); verdictCache.set(rec, v); }
+  return v;
+}
+
+// Wrap the words the person typed in <em class="hit">
+function hlNodes(text, q) {
+  const terms = [...new Set(norm(q).split(" ").filter(w => w.length >= 2))].sort((a, b) => b.length - a.length);
+  if (!terms.length) return [text];
+  const rx = new RegExp(`(${terms.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
+  return String(text).split(rx).map((part, i) => i % 2 ? el("em", { className: "hit", textContent: part }) : part);
+}
+
+function thumbNode(img, name) {
+  const t = el("span", { className: "thumb" });
+  t.append(el("span", { className: "letter", textContent: (String(name || "?").trim().charAt(0) || "?").toUpperCase() }));
+  if (img) {
+    const pic = el("img", { src: img, alt: "", loading: "lazy", decoding: "async", referrerPolicy: "no-referrer" });
+    pic.onerror = () => { pic.remove(); t.classList.add("noimg"); };
+    t.append(pic);
+  } else t.classList.add("noimg");
+  t.append(el("i", { className: "vbadge" }));
+  return t;
+}
+
+function resultRow(rec, [verdict, label], q) {
+  const from = [rec.brand, rec.quantity, rec.variants > 1 ? `${rec.variants} versions` : "", rec.source].filter(Boolean).join(" · ");
+  const row = el("button", { type: "button", className: `row ${STATUS_CLASS[verdict]}` },
+    thumbNode(rec.img, rec.name),
+    el("div", { className: "meta" }, el("b", {}, ...hlNodes(rec.name, q)), el("small", { textContent: from || label })),
+    el("span", { className: "end" }, pill(label), recordLangBadge(rec))
+  );
+  row.onclick = () => pick(rec);
+  return row;
+}
+
+function emptyState(filtered) {
+  const box = el("div", { className: "empty" }, el("span", { className: "ball" }),
+    el("h3", { textContent: filtered ? "Nothing here with those filters" : "No matches yet" }),
+    el("p", { textContent: filtered ? "Try another filter, or switch off UK only." : "Check the spelling, use fewer words, or scan the barcode instead." }));
+  if (filtered) {
+    const b = el("button", { type: "button", className: "btn ghost", textContent: "Show everything" });
+    b.onclick = () => { view.filter = "all"; view.uk = false; paintResults(); };
+    box.append(b);
+  }
+  return box;
+}
+
+function paintResults() {
+  let rows = view.rows.map((rec, i) => ({ rec, i, v: verdictOf(rec) }));
+  if (view.uk) rows = rows.filter(x => x.rec.uk !== false);
+  const counts = Object.fromEntries(VERDICT_KEYS.map(k => [k, 0]));
+  rows.forEach(x => counts[x.v[0]]++);
+  if (view.filter !== "all" && !counts[view.filter]) view.filter = "all";
+  const present = VERDICT_KEYS.filter(k => counts[k]);
+
+  let list = view.filter === "all" ? rows : rows.filter(x => x.v[0] === view.filter);
+  if (view.sort === "az") list = [...list].sort((a, b) => a.rec.name.localeCompare(b.rec.name, "en", { sensitivity: "base" }) || a.i - b.i);
+  else if (view.sort === "veg") list = [...list].sort((a, b) => VERDICT_KEYS.indexOf(a.v[0]) - VERDICT_KEYS.indexOf(b.v[0]) || a.i - b.i);
+
+  const tools = $("resultTools");
+  tools.hidden = view.rows.length < 3;
+  if (!tools.hidden) {
+    $("sumBar").replaceChildren(...present.map(k => {
+      const seg = el("i", { className: STATUS_CLASS[k] });
+      seg.style.setProperty("--n", counts[k]);
+      return seg;
+    }));
+    $("sumBar").setAttribute("aria-label", present.map(k => `${counts[k]} ${FILTER_LABELS[k].toLowerCase()}`).join(", "));
+    const chip = (key, text, n) => {
+      const b = el("button", { type: "button", className: key === "all" ? "fchip" : `fchip ${STATUS_CLASS[key]}` },
+        ...(key === "all" ? [] : [el("span", { className: "d" })]), text, el("em", { textContent: n }));
+      b.setAttribute("aria-pressed", String(view.filter === key));
+      b.onclick = () => { view.filter = key; shownCount = PAGE; paintResults(); };
+      return b;
+    };
+    $("filterChips").replaceChildren(chip("all", "All", rows.length), ...present.map(k => chip(k, FILTER_LABELS[k], counts[k])));
+    $("ukOnly").setAttribute("aria-pressed", String(view.uk));
+    $("sortSel").value = view.sort;
+  }
+
+  const nodes = [];
+  if (view.loading && !list.length) {
+    for (let i = 0; i < 4; i++) {
+      const sk = el("div", { className: "skel" });
+      sk.setAttribute("aria-hidden", "true");
+      nodes.push(sk);
+    }
+  } else if (!list.length && !view.loading && (view.searched || view.rows.length)) {
+    nodes.push(emptyState(view.rows.length > 0));
+  }
+  list.slice(0, shownCount).forEach(x => nodes.push(resultRow(x.rec, x.v, view.q)));
+  if (list.length > shownCount) {
+    const more = el("button", { type: "button", className: "btn ghost wide", textContent: `Show ${Math.min(PAGE, list.length - shownCount)} more (${list.length - shownCount} left)` });
+    more.onclick = () => { shownCount += PAGE; paintResults(); };
+    nodes.push(more);
+  }
+  $("results").replaceChildren(...nodes);
+  renderSuggest();
+}
+function renderResults(list, q = view.q) {
+  view.rows = list;
+  view.q = q || "";
+  paintResults();
+}
+
+// ----- Recent searches and starter ideas -----
+const RECENT_KEY = "vb_recent_searches";
+const POPULAR = ["Oat milk", "Quorn pieces", "Heinz beans", "Linda McCartney sausages", "Waitrose hummus", "M&S Plant Kitchen", "Cadbury Dairy Milk", "Guinness", "Maris Piper potatoes", "Tesco Finest"];
+function recentSearches() {
+  const r = store.get(RECENT_KEY, []);
+  return Array.isArray(r) ? r.filter(x => typeof x === "string" && x.trim()).slice(0, 8) : [];
+}
+function rememberSearch(q) {
+  store.set(RECENT_KEY, [q, ...recentSearches().filter(x => norm(x) !== norm(q))].slice(0, 8));
+}
+function renderSuggest() {
+  const box = $("suggest");
+  const idle = !$("searchInput").value.trim() && !view.rows.length;
+  box.hidden = !idle;
+  if (!idle) return;
+  const group = (title, items) => el("div", {}, el("h3", { textContent: title }),
+    el("div", { className: "chips" }, ...items.map(text => {
+      const b = el("button", { type: "button", className: "chip-btn", textContent: text });
+      b.onclick = () => { $("searchInput").value = text; $("clearSearch").hidden = false; runSearch(text); };
+      return b;
+    })));
+  const recent = recentSearches();
+  const ideas = POPULAR.filter(p => !recent.some(r => norm(r) === norm(p))).slice(0, recent.length ? 5 : 8);
+  box.replaceChildren(...(recent.length ? [group("Recent searches", recent)] : []), group("Try one of these", ideas));
+}
+
+function searchStatus(text, busy = false) {
+  $("searchStatus").hidden = !text;
+  $("searchSpin").hidden = !busy;
+  $("searchText").textContent = text;
+}
+
+let searchRun = 0;
+const searchCache = new Map();
+const rowKey = r => r.code ? bare(r.code) : `${norm(r.name)}|${norm(r.brand)}`;
+const variantKey = r => `${norm(r.name)}|${norm(r.brand)}`;
+const quality = r => (r.noData ? 0 : 4) + (r.img ? 2 : 0) + (r.uk ? 1 : 0);
+
+function runSearch(q) {
+  $("searchInput").blur();
+  rememberSearch(q);
+  return searchProducts(q);
+}
+
+// While typing: show matches from the built-in lists straight away (no network)
+let instantTimer;
+function instantSearch() {
+  const q = $("searchInput").value.trim();
+  $("clearSearch").hidden = !q;
+  if (/^\d{6,14}$/.test(q.replace(/[\s-]/g, ""))) return;
+  searchRun++;
+  Object.assign(view, { loading: false, searched: false });
+  renderShopLinks("");
+  if (norm(q).length < 2) { renderResults([], ""); searchStatus(""); return; }
+  const rq = parseRetailer(q)?.rest || q;
+  const rows = localMatches(rq);
+  shownCount = PAGE;
+  renderResults(rows, rq);
+  searchStatus(rows.length
+    ? `${rows.length} instant ${rows.length === 1 ? "match" : "matches"} from the built-in lists. Press Search to check the online databases too.`
+    : "Press Search to look in the online databases.");
+}
+
+async function searchProducts(q) {
+  const run = ++searchRun;
+  const typed = q.replace(/[\s-]/g, "");
+  renderShopLinks("");
+  if (/^\d{6,14}$/.test(typed)) {
+    searchStatus("");
+    renderResults([], "");
+    return lookupBarcode(typed);
+  }
+  if (norm(q).length < 2) { renderResults([], ""); searchStatus("Type at least two letters."); return; }
+  const hit = parseRetailer(q);
+  const rq = hit?.rest || q;
+  shownCount = PAGE;
+  view.filter = "all";
+  const cached = searchCache.get(norm(q));
+  if (cached && Date.now() - cached.at < 10 * 60e3) {
+    Object.assign(view, { loading: false, searched: true });
+    renderResults(cached.rows, cached.q);
+    searchStatus(cached.summary);
+    renderShopLinks(rq, hit?.shop);
+    return;
+  }
+
+  const LIMIT = 40, PER_DB = 6;
+  const rows = [], keys = new Map(), variants = new Map(), spare = [], failed = [], asked = new Set();
+  const boost = r => hit && hit.shop.re.test(`${r.brand || ""} ${r.name}`.toLowerCase().replace(/[\u2019']/g, "")) ? .3 : 0;
+  // Same barcode: keep the richer record. Same name and brand with a different barcode (another pack size): fold into one row.
+  const add = r => {
+    const at = keys.get(rowKey(r));
+    if (at !== undefined) {
+      if (rows[at].noData && !r.noData) { r.variants = rows[at].variants; rows[at] = r; }
+      return;
+    }
+    const vk = variantKey(r);
+    const same = vk.length > 4 ? variants.get(vk) : undefined;
+    if (same !== undefined && !r.curated && !rows[same].curated) {
+      const count = (rows[same].variants || 1) + 1;
+      keys.set(rowKey(r), same);
+      if (quality(r) > quality(rows[same])) rows[same] = r;
+      rows[same].variants = count;
+      return;
+    }
+    keys.set(rowKey(r), rows.length);
+    variants.set(vk, rows.length);
+    rows.push(r);
+  };
+  Object.assign(view, { loading: true, searched: false });
+  localMatches(rq).forEach(add);
+  renderResults(rows, rq);
+
+  let waiting = 0;
+  const progress = () => searchStatus(`Searching ${waiting} more ${waiting === 1 ? "database" : "databases"}`, true);
+  const launch = (id, query = q, minRelevance = 0, cap = PER_DB, rankAs = rq) => {
+    asked.add(id);
+    waiting++;
+    progress();
+    return SEARCHERS[id](query).then(list => {
+      if (run !== searchRun) return;
+      const ranked = rank(rankAs, minRelevance ? list.filter(r => relevance(rankAs, r) >= minRelevance) : list, boost);
+      ranked.slice(0, cap).forEach(r => rows.length < LIMIT ? add(r) : spare.push(r));
+      spare.push(...ranked.slice(cap));
+    }, () => { failed.push(SEARCH_NAMES[id]); }).finally(() => {
+      waiting--;
+      if (run !== searchRun) return;
+      renderResults(rows, rq);
+      if (waiting) progress();
+    });
+  };
+  const topUp = () => {
+    for (const r of rank(rq, spare.splice(0), boost)) { if (rows.length >= LIMIT) break; add(r); }
+    renderResults(rows, rq);
+  };
+
+  // Wave 1: the main databases, plus the UK/US spelling twin of the query ("aubergine" and "eggplant")
+  const alts = altQueries(rq);
+  const wave1 = [...WAVE_1, ...(hit ? SHOP_WAVE : [])];
+  const jobs = wave1.filter(usable).map(id => launch(id, q, 0, SHOP_WAVE.includes(id) ? 12 : PER_DB));
+  if (alts[0]) ["salUK", "sal"].filter(usable).forEach(id => jobs.push(launch(id, alts[0], 0, 4, alts[0])));
+  await Promise.all(jobs);
+  if (run !== searchRun) return;
+  topUp();
+
+  // Wave 2: a thin result list means looser queries and the smaller databases
+  let secondWave = false;
+  if (rows.length < 8) {
+    secondWave = true;
+    const looser = relaxedQuery(rq);
+    searchStatus("Not many matches. Looking in more places", true);
+    const more = WAVE_2.filter(usable).map(id => launch(id));
+    if (looser) ["salUK", "sal", "usda"].filter(usable).forEach(id => more.push(launch(id, looser, .5)));
+    if (wordsOnly(rq).split(" ").length > 1 && usable("salAny")) more.push(launch("salAny", rq, .5));
+    await Promise.all(more);
+    if (run !== searchRun) return;
+    topUp();
+  }
+
+  // Wave 3: still thin? Try a spelling fix
+  let fix = "";
+  if (rows.length < 4) {
+    fix = suggestSpelling(rq);
+    if (fix) {
+      searchStatus(`Few matches. Also trying “${fix}”`, true);
+      localMatches(fix).forEach(add);
+      await Promise.all(["salUK", "sal", "offs"].filter(usable).map(id => launch(id, fix, 0, PER_DB, fix)));
+      if (run !== searchRun) return;
+      topUp();
+    }
+  }
+
+  const failedNames = [...new Set(failed)];
+  const paused = [...wave1, ...(secondWave ? WAVE_2 : [])].filter(id => !available(id)).length;
+  const alsoTried = [alts[0], fix].filter(Boolean).map(t => `“${t}”`).join(" and ");
+  const summary = (rows.length
+    ? `${rows.length} ${rows.length === 1 ? "match" : "matches"}. Tap the one you have. ${asked.size} databases searched.`
+    : "No matches in the databases. Try the shop links below, scan the barcode, or paste the ingredients.")
+    + (alsoTried ? ` Also tried ${alsoTried}.` : "")
+    + (failedNames.length ? ` Didn't answer: ${failedNames.join(", ")}.` : "")
+    + (paused ? ` ${paused} paused after recent errors.` : "");
+  const shownQ = [rq, alts[0], fix].filter(Boolean).join(" ");
+  Object.assign(view, { loading: false, searched: true });
+  renderResults(rows, shownQ);
+  searchStatus(summary);
+  renderShopLinks(rq, hit?.shop);
+  if (!failedNames.length) {
+    searchCache.set(norm(q), { rows, q: shownQ, summary, at: Date.now() });
+    while (searchCache.size > 30) searchCache.delete(searchCache.keys().next().value);
+  }
+}
+
+async function pick(item) {
+  const digits = bare(item.code);
+  if (!item.curated && !item.produce && digits.length >= 7 && !item.code?.startsWith("COFID-")) {
+    const code = digits.length <= 8 ? digits.padStart(8, "0") : digits.padStart(13, "0");
+    hideToast();
+    return lookupBarcode(code, false, item);
+  }
+  const s = startCheck(`${item.code || ""}|${item.name}`, item.code || null);
+  hideToast();
+  s.pending++;
+  if (item.dsldId || item.spoonId) {
+    toast("Getting the label", true);
+    const full = await (item.dsldId ? dsldLabel(item.dsldId) : spoonProduct(item.spoonId)).catch(() => null);
+    if (!live(s)) return;
+    hideToast();
+    addRecord(s, full || { ...item });
+  } else addRecord(s, { ...item });
+  if (!item.curated && item.drink) addRecord(s, drinkFor(item));
+  s.pending--;
+  if (live(s)) show(s, true);
+}
+
+function checkText(name, ingredients, source, extra = {}) {
+  const s = startCheck(`${name}|${ingredients}`);
+  hideToast();
+  addRecord(s, { name, ingredients, source, ...extra });
+  const drink = findDrink(name);
+  if (drink && relevance(name, drink) === 1) addRecord(s, drink);
+}
+
+// ===== DATABASE TEST =====
+async function testDatabases() {
+  const list = $("testList");
+  const probes = [
+    ...FACTS.map(([id, host, label]) => [label, `https://${host}/api/v2/product/3017620422003.json?fields=code`]),
+    ["Open Food Facts search (UK filter)", `https://search.openfoodfacts.org/search?q=${encodeURIComponent('(oat milk) AND countries_tags:"en:united-kingdom"')}&page_size=1&fields=${OFF_FIELDS}`],
+    ["Open Food Facts search (new)", "https://search.openfoodfacts.org/search?q=oat+milk&page_size=1"],
+    ["Open Food Facts UK (classic)", "https://uk.openfoodfacts.org/cgi/search.pl?search_terms=oat&action=process&json=1&page_size=1"],
+    ["Open Prices", "https://prices.openfoodfacts.org/api/v1/products?size=1"],
+    ["UPCitemdb search", "https://api.upcitemdb.com/prod/trial/search?s=oat+milk&match_mode=0&type=product"],
+    ["USDA (US fallback)", `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(store.get("vb_usda_key", "") || "DEMO_KEY")}&query=oat&pageSize=1`],
+    ["NIH supplements (US fallback)", `${DSLD}/search-filter?q=magnesium&size=1`],
+    ["Translation (MyMemory)", "https://api.mymemory.translated.net/get?q=lait&langpair=fr|en"]
+  ];
+  if (KEYED.spoon()) probes.push(["Spoonacular", `https://api.spoonacular.com/food/products/search?query=oat&number=1&apiKey=${encodeURIComponent(store.get("vb_spoon_key", ""))}`]);
+  if (KEYED.edamam()) probes.push(["Edamam", `https://api.edamam.com/api/food-database/v2/parser?app_id=${encodeURIComponent(store.get("vb_edamam_id", ""))}&app_key=${encodeURIComponent(store.get("vb_edamam_key", ""))}&ingr=oat&category=packaged-foods`]);
+  health.clear();
+  $("testBtn").disabled = true;
+  list.replaceChildren(...probes.map(([label]) => el("li", { textContent: `… ${label}` })));
+  await Promise.all(probes.map(async ([label, url], i) => {
+    const start = performance.now();
+    let text;
+    try { await getJSON(url, 8000); text = `✓ ${label}: ${((performance.now() - start) / 1000).toFixed(1)} s`; }
+    catch (err) { text = `✗ ${label}: ${err.status ? `refused (${err.status})` : /timed out/.test(err.message) ? "too slow" : "blocked or offline"}`; }
+    list.children[i].textContent = text;
+  }));
+  $("testBtn").disabled = false;
+}
+
+// ===== RESULT SHEET =====
+const VERDICTS = {
+  vegan: ["Vegan", "Party on. No animal ingredients or finings found.", "Vegan"],
+  veg_not_vegan: ["Veggie, not vegan", "Fine for vegetarians. Not confirmed for vegans.", "Veggie"],
+  ambiguous: ["Check the pack", "Mystery snack. Something here could be animal-derived.", "Check pack"],
+  not_veg: ["Not veggie", "Plot twist. Contains, or may use, something from an animal.", "Not veggie"],
+  unknown: ["No answer yet", "We couldn't find an ingredient list for this one.", "Unknown"]
+};
+const ICONS = {
+  vegan: '<svg viewBox="0 0 24 24"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 8-7 0 5-3 8-8 8z"/><path d="M12 16c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 6.5z"/></svg>',
+  veg_not_vegan: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>',
+  ambiguous: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.3"/><path d="M12 16.9h.01"/></svg>',
+  not_veg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+  unknown: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
+};
+const FILL = pct => pct >= 80 ? "var(--pea)" : pct >= 45 ? "var(--carrot)" : "var(--tomato)";
+const STATUS_CLASS = { not_veg: "v-not_veg", veg_not_vegan: "v-veg_not_vegan", ambiguous: "v-ambiguous", vegan: "v-vegan", unknown: "v-unknown" };
+let showOriginal = false;
+
+function setMeter(prefix, pct, unsuitable) {
+  $(`${prefix}Pct`).textContent = `${pct}%`;
+  $(`${prefix}Fill`).style.height = `${pct}%`;
+  $(`${prefix}Fill`).style.setProperty("--fill", FILL(pct));
+  $(`${prefix}Note`).textContent = unsuitable ? "Not suitable" : pct >= 80 ? "Looks good" : "Look for the V or Ve mark";
+}
+
+const STATUS_RANK = { not_veg: 3, veg_not_vegan: 2, ambiguous: 1 };
+function highlight(text, flags, rec = null) {
+  const ranges = [];
+  const activeFlags = [...(flags || [])];
+  const explicitVegan = Boolean(rec?.declaredVegan);
+  const explicitVeg = Boolean(rec?.declaredVeg);
+  const extraRules = RULES_DATABASE.filter(r => (r.status === "not_veg" || r.status === "veg_not_vegan") && !(explicitVeg && (r.id === "animal-rennet" || r.id === "parmesan")));
+  for (const r of extraRules) if (!activeFlags.some(f => f.id === r.id)) activeFlags.push(r);
+  const scrubbed = scrub(text);
+  for (const f of activeFlags) {
+    const st = f.status;
+    if (!STATUS_RANK[st]) continue;
+    for (const rx of f.patterns || []) {
+      const g = new RegExp(rx.source, rx.flags.replace("g", "") + "g");
+      for (const m of scrubbed.matchAll(g)) ranges.push([m.index, m.index + m[0].length, st]);
+    }
+  }
+  if (!explicitVeg && !explicitVegan) {
+    for (const cheese of PDO_ANIMAL_RENNET_CHEESES) {
+      const rx = new RegExp(`(?:^|[^a-z0-9])${cheese.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|[^a-z0-9])`, "gi");
+      for (const m of scrubbed.matchAll(rx)) {
+        const start = m.index + m[0].toLowerCase().indexOf(cheese.toLowerCase());
+        ranges.push([start, start + cheese.length, "not_veg"]);
+      }
+    }
+  }
+  ranges.sort((a, b) => a[0] - b[0] || STATUS_RANK[b[2]] - STATUS_RANK[a[2]] || (b[1] - a[1]));
+  const p = el("p");
+  let at = 0;
+  for (const [from, to, st] of ranges) {
+    if (from < at) continue;
+    p.append(text.slice(at, from), el("mark", { className: `m-${st}`, textContent: text.slice(from, to) }));
+    at = to;
+  }
+  p.append(text.slice(at));
+  return p;
+}
+
+function renderIngredients(records, flags) {
+  $("ingredients").replaceChildren(...records.map(r => {
+    const translated = r.lang && !showOriginal;
+    const text = translated ? (r.apiText || r.glossText) : r.ingredients;
+    return el("div", {}, el("h4", { textContent: r.source }), r.curated ? el("p", { textContent: text }) : highlight(text, flags, r));
+  }));
+  const lang = records.find(r => r.lang)?.lang;
+  $("langBtn").hidden = !lang;
+  $("langBtn").textContent = showOriginal ? "Show English" : `Show original (${lang})`;
+}
+
+function show(s, final = false) {
+  if (!live(s) || !s.records.length) {
+    if (live(s) && final) showMissing(s);
+    return;
+  }
+  const a = computeCrossReferencedVerdict(s.records);
+  const unknown = a.overallVerdict === "unknown";
+  if (unknown && !final && !s.shown) return;
+
+  const opening = !s.shown;
+  if (opening && !final) hideToast();
+  s.shown = true;
+  s.analysis = a;
+
+  const best = [...s.records].sort((x, y) => (x.noData - y.noData) || (y.ingredients.length - x.ingredients.length))[0];
+  s.name = best.name;
+  const [title, line] = VERDICTS[a.overallVerdict];
+  $("banner").className = `verdict ${STATUS_CLASS[a.overallVerdict]}`;
+  $("vTitle").textContent = title;
+  $("vIcon").innerHTML = ICONS[a.overallVerdict];
+  const usOnly = a.evaluated.length && a.evaluated.every(e => e.us);
+  const shownLine = a.overallVerdict === "ambiguous" && a.notVegan ? "Not vegan, and not confirmed vegetarian either." : line;
+  const soFar = s.pending > 0 && a.overallVerdict === "vegan" ? "So far: " : "";
+  const prefixNote = s.prefixInfo ? ` ${s.prefixInfo.label}.` : "";
+  $("vLine").textContent = soFar + (usOnly ? `${shownLine} This is the US label, so the UK recipe may differ.` : shownLine) + prefixNote;
+  $("vProduct").textContent = best.name;
+  $("vMark").innerHTML = ICONS[a.overallVerdict];
+  const photo = s.records.find(r => r.img)?.img || "";
+  const thumb = $("vThumb");
+  if (thumb.dataset.src !== photo) {
+    thumb.dataset.src = photo;
+    thumb.replaceChildren();
+    if (photo) {
+      const pic = el("img", { src: photo, alt: "", referrerPolicy: "no-referrer" });
+      pic.onerror = () => { thumb.dataset.failed = photo; thumb.hidden = true; };
+      thumb.append(pic);
+    }
+  }
+  thumb.hidden = !photo || thumb.dataset.failed === photo;
+  $("pending").hidden = s.pending === 0;
+
+  $("balls").hidden = unknown;
+  $("confidenceNote").hidden = unknown;
+  if (!unknown) {
+    setMeter("veg", a.vegCertainty, a.overallVerdict === "not_veg");
+    setMeter("vegan", a.veganCertainty, a.notVegan || a.overallVerdict === "veg_not_vegan");
+    $("sentence").textContent = "Confidence estimates are based on the ingredient details and independent sources available.";
+  }
+  $("confidenceNote").textContent = a.independentSources < 2 || !a.hasDetailedIngredients
+    ? "Limited evidence: only one source or no full ingredient list was available. Treat this as a preliminary indication, not confirmation."
+    : "Estimate based on ingredient details and cross-checks. Recipes can change; always check the current pack.";
+
+  $("flagsBox").hidden = !a.mergedFlags.length;
+  $("flags").replaceChildren(...a.mergedFlags.map(f =>
+    el("div", { className: `flag ${STATUS_CLASS[f.status]}` }, el("span", { className: "dot" }),
+      el("div", {}, el("b", { textContent: f.name }), el("p", { textContent: f.reason })))
+  ));
+
+  $("ingBox").hidden = false;
+  renderIngredients(s.records, a.mergedFlags);
+
+  $("sourcesBox").hidden = false;
+  $("conflict").hidden = !a.conflicts.length;
+  $("conflict").textContent = a.conflicts.join(" ");
+  $("tags").replaceChildren(...a.evaluated.map(e => el("span", { className: STATUS_CLASS[e.verdict], textContent: e.source })));
+  const asked = s.asked ? ` ${s.asked.size} databases were asked.` : "";
+  const errored = s.errored?.size ? ` No answer from: ${[...s.errored].join(", ")}.` : "";
+  const skipped = s.skipped?.size ? ` Paused after recent errors: ${[...s.skipped].join(", ")}.` : "";
+  const pNote = s.prefixInfo ? ` ${s.prefixInfo.note}` : "";
+  $("sourceNote").textContent = `${a.independentSources || a.evaluated.length} source(s) returned usable information; ${a.detailedCount || 0} included a detailed ingredient list.${asked}${errored}${skipped}${pNote}`;
+  $("refreshBtn").hidden = !s.code;
+  elsewhere(s);
+
+  const needsInput = unknown && s.pending === 0;
+  if (needsInput) setResultDetails(true);
+  if (needsInput && $("saveForm").hidden) askForIngredients(s);
+  else if (!needsInput) $("saveForm").hidden = true;
+
+  if (opening) {
+    setResultDetails(false);
+    openSheet();
+  }
+  if (!unknown) remember(s);
+}
+
+// #5: UK scheme/certification & reference links in elsewhere()
+function elsewhere(s) {
+  const named = Boolean(s.name) && !/^(Product \d+|Scanned label|Your ingredients)$/.test(s.name);
+  const known = named ? s.name : s.code;
+  const links = [];
+  if (known) {
+    const q = encodeURIComponent(known);
+    links.push(["Search the web", `https://www.google.com/search?q=${q}+vegetarian+vegan+ingredients`]);
+    if (s.records.some(r => r.drink || r.curated)) links.push(["Barnivore (drinks)", `https://www.barnivore.com/search?keyword=${q}`]);
+  }
+  if (named) links.push(...shopLinks(s.name, parseRetailer(s.name)?.shop));
+  links.push(["Red Tractor (UK schemes)", "https://redtractor.org.uk/"]);
+  links.push(["Soil Association", "https://www.soilassociation.org/"]);
+  links.push(["Vegetarian Society", "https://vegsoc.org/"]);
+  links.push(["Vegan Society", "https://www.vegansociety.com/"]);
+  if (s.code && !s.code.startsWith("COFID-")) {
+    const onOff = s.records.some(r => /Open Food Facts/.test(r.source));
+    links.push(onOff ? ["Open Food Facts UK page", `https://uk.openfoodfacts.org/product/${s.code}`]
+                     : ["Add it to Open Food Facts", `https://world.openfoodfacts.org/cgi/product.pl?type=add&code=${s.code}`]);
+  }
+  $("elsewhere").hidden = !links.length;
+  $("elsewhere").replaceChildren(el("h3", { textContent: "Check elsewhere" }),
+    el("div", { className: "chips" }, ...links.map(([textContent, href]) => el("a", { textContent, href, target: "_blank", rel: "noopener" }))));
+}
+
+function askForIngredients(s) {
+  $("saveText").value = "";
+  $("saveHint").textContent = s.code
+    ? `Saved on this device for barcode ${s.code}, so the next scan is instant.`
+    : "Copy them from the label to get an answer.";
+  $("toSearch").hidden = !s.code;
+  $("saveForm").hidden = false;
+}
+
+function showMissing(s) {
+  s.shown = true;
+  $("banner").className = "verdict v-unknown";
+  $("vIcon").innerHTML = ICONS.unknown;
+  $("vMark").innerHTML = ICONS.unknown;
+  $("vThumb").hidden = true;
+  $("vTitle").textContent = !s.answered ? "Couldn't connect" : "Not listed yet";
+  $("vLine").textContent = (s.prefixInfo ? `${s.prefixInfo.note} ` : "") + (!s.answered ? "Check your signal and scan again, or add the ingredients below." : "This barcode isn't in the databases. Add the ingredients below.");
+  $("vProduct").textContent = `Barcode ${s.code}`;
+  ["pending", "balls", "flagsBox", "ingBox", "sourcesBox"].forEach(id => $(id).hidden = true);
+  $("confidenceNote").hidden = true;
+  askForIngredients(s);
+  elsewhere(s);
+  setResultDetails(true);
+  openSheet();
+}
+
+let lastDialogTrigger = null;
+function setResultDetails(open) {
+  const sheet = $("resultModal").querySelector(".sheet");
+  const toggle = $("detailsToggle");
+  if (!sheet || !toggle) return;
+  sheet.classList.toggle("details-open", !!open);
+  toggle.setAttribute("aria-expanded", String(!!open));
+  toggle.textContent = open ? "Hide detailed results" : "View detailed results";
+}
+function openSheet() {
+  showOriginal = false;
+  lastDialogTrigger = document.activeElement;
+  $("resultModal").hidden = false;
+  $("resultScroll").scrollTop = 0;
+  $("resultScroll").querySelector(".body").scrollTop = 0;
+  $("resultModal").querySelector(".sheet").focus({ preventScroll: true });
+}
+function closeSheets() {
+  if (!$("resultModal").hidden) { session++; current = null; hideToast(); }
+  const wasOpen = !$("resultModal").hidden || !$("rulesModal").hidden;
+  $("resultModal").hidden = true;
+  $("rulesModal").hidden = true;
+  if (wasOpen && lastDialogTrigger?.isConnected) lastDialogTrigger.focus({ preventScroll: true });
+}
+
+// ===== HISTORY =====
+const HISTORY_KEY = "vb_history_v6";
+let history_ = store.get(HISTORY_KEY, []);
+if (!Array.isArray(history_)) history_ = [];
+
+function remember(s) {
+  if (s.fromHistory) return;
+  const a = s.analysis;
+  history_ = [{
+    key: s.key, code: s.code, name: s.name, verdict: a.overallVerdict,
+    veg: a.vegCertainty, vegan: a.veganCertainty, records: s.records,
+    time: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+  }, ...history_.filter(h => h.key !== s.key)].slice(0, 10);
+  store.set(HISTORY_KEY, history_);
+  renderHistory();
+}
+function renderHistory() {
+  $("recent").hidden = !history_.length;
+  $("historyList").replaceChildren(...history_.map(h => {
+    const row = el("button", { type: "button", className: `row ${STATUS_CLASS[h.verdict]}` },
+      thumbNode(h.records?.find(r => r.img)?.img, h.name),
+      el("div", { className: "meta" }, el("b", { textContent: h.name }), el("small", { textContent: `Checked at ${h.time}` })),
+      el("span", { className: "end" }, pill(VERDICTS[h.verdict][2])));
+    row.onclick = () => {
+      const s = startCheck(h.key, h.code);
+      s.fromHistory = true;
+      s.records = h.records;
+      show(s, true);
+    };
+    return row;
+  }));
+}
+
+// ===== PHOTO READING =====
+const workers = {};
+let onOcrProgress = () => {};
+function ocrWorker(langs) {
+  return workers[langs] ||= loadScript(OCR_LIB)
+    .then(() => Tesseract.createWorker(langs, 1, { logger: m => { if (m.status === "recognizing text") onOcrProgress(m.progress); } }))
+    .catch(err => { delete workers[langs]; throw err; });
+}
+function cleanOcrGlyphArtifacts(text) {
+  return (text || "").replace(/\r/g, "\n")
+    .replace(/\b([Ee])(\d+)[Oo](\d*)\b/g, "$1$20$3")
+    .replace(/\b([Ee]44)[IiLl]\b/g, "$11")
+    .replace(/\bgeiatine?\b/gi, "gelatine")
+    .replace(/\brennei\b/gi, "rennet")
+    .replace(/\bisingiass\b/gi, "isinglass");
+}
+function extractIngredientsOnlyIgnoringServingSuggestions(rawOcrText) {
+  const cleaned = cleanOcrGlyphArtifacts(rawOcrText);
+  const excludedReasons = [];
+  let working = cleaned;
+  const ingHeaderMatch = working.match(/(?:^|[\n.])\s*(?:ingredients?|ingrédients?|ingredienti|zutaten|ingredientes|składniki|ingrediënten)\s*:?\s*/i);
+  if (ingHeaderMatch && typeof ingHeaderMatch.index === "number") {
+    const startIdx = ingHeaderMatch.index + ingHeaderMatch[0].length;
+    if (working.slice(startIdx).trim().length >= 5) working = working.slice(startIdx);
+  }
+  const nonIngredientClauseRx = /(serving\s+suggestions?|serving\s+ideas?|suggested\s+serving|serve\s+(?:with|chilled|hot|over)|nutrition(?:al)?\s+(?:information|facts|values)|per\s+100\s*(?:g|ml)|energy\s*(?:kcal|kj)|storage\s*(?:instructions?)?|best\s+before|use\s+by)/i;
+  const keptSegments = [];
+  for (const seg of working.split(/(?:\n+|(?<=[.!?;])\s+)/)) {
+    const s = seg.trim();
+    if (!s) continue;
+    if (nonIngredientClauseRx.test(s)) {
+      excludedReasons.push("Ignored non-ingredient note");
+      continue;
+    }
+    keptSegments.push(s);
+  }
+  return {
+    ingredientsText: (keptSegments.join(", ").replace(/,\s*,+/g, ", ").replace(/\s+/g, " ").trim()) || cleaned.replace(/\s+/g, " ").trim(),
+    excludedNotice: [...new Set(excludedReasons)].join(" • ")
+  };
+}
+async function preprocess(file, contrast) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(2, 1800 / Math.max(img.width, img.height));
+    const canvas = el("canvas", { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = data.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      d[i] = d[i + 1] = d[i + 2] = (gray - 128) * contrast + 128;
+    }
+    ctx.putImageData(data, 0, 0);
+    return canvas;
+  } finally { URL.revokeObjectURL(url); }
+}
+const FOREIGN_HINTS = /ingrédients|zutaten|ingredienti|ingredientes|składniki|ingrediënten|\b(lait|sucre|farine|zucker|zucchero|farina|leche|azúcar|uova|oeufs|mleko|cukier|suiker)\b/i;
+let photoJob = 0;
+async function readPhoto(file) {
+  if (!file || !file.type?.startsWith("image/")) { toast("Choose an image file to read the ingredients."); return; }
+  if (file.size > 18 * 1024 * 1024) { toast("That image is very large. Choose one under 18 MB."); return; }
+  const job = ++photoJob;
+  const status = msg => { $("ocrStatus").textContent = msg; };
+  const bar = pct => { $("ocrBar").style.width = `${pct}%`; };
+  $("ocrBox").hidden = false;
+  $("ocrNotice").hidden = true;
+  if ($("ocrImg").dataset.objectUrl) URL.revokeObjectURL($("ocrImg").dataset.objectUrl);
+  const previewUrl = URL.createObjectURL(file);
+  $("ocrImg").dataset.objectUrl = previewUrl;
+  $("ocrImg").src = previewUrl;
+  status("Getting the reader ready");
+  bar(8);
+  try {
+    const [canvas, english] = await Promise.all([preprocess(file, 1.45), ocrWorker("eng")]);
+    status("Reading the label");
+    onOcrProgress = p => bar(10 + Math.round(p * 80));
+    let { data } = await english.recognize(canvas);
+    if (data.confidence < 62 || FOREIGN_HINTS.test(data.text)) {
+      status("Taking a closer look");
+      const multi = await ocrWorker("eng+fra+ita+deu+spa");
+      const second = (await multi.recognize(data.confidence < 62 ? await preprocess(file, 1.95) : canvas)).data;
+      if (second.confidence > data.confidence || FOREIGN_HINTS.test(data.text)) data = second;
+    }
+    if (job !== photoJob) return;
+    const raw = data.text.trim();
+    if (raw.length < 10) { bar(0); status("No text found. Retake it closer, in brighter light."); return; }
+    const { ingredientsText, excludedNotice } = extractIngredientsOnlyIgnoringServingSuggestions(raw);
+    bar(100);
+    status(`Done · text recognition ${Math.round(data.confidence)}%`);
+    const warnings = [];
+    if (excludedNotice) warnings.push(excludedNotice);
+    if (data.confidence < 72) warnings.push("Some text may have been misread.");
+    $("ocrNotice").textContent = warnings.join(" ");
+    $("ocrNotice").hidden = !warnings.length;
+    checkText("Scanned label", ingredientsText, "Your photo", { poorScan: data.confidence < 72 || warnings.length > 1 });
+  } catch (err) {
+    if (job !== photoJob) return;
+    bar(0);
+    status("Couldn't read that photo. Check your connection and try again.");
+  }
+}
+
+// ===== CAMERA =====
+let scanner = null;
+let cameraRun = 0;
+function expandUpcE(c) {
+  if (c.length !== 8) return c;
+  const [n, a, b, d, e, f, g, check] = c;
+  const body = g <= "2" ? `${a}${b}${g}0000${d}${e}${f}` : g === "3" ? `${a}${b}${d}00000${e}${f}` : g === "4" ? `${a}${b}${d}${e}00000${f}` : `${a}${b}${d}${e}${f}0000${g}`;
+  return `${n}${body}${check}`;
+}
+async function startCamera() {
+  const run = ++cameraRun;
+  $("scanIdle").hidden = true;
+  $("cam").hidden = false;
+  try {
+    await loadScript(QR_LIB);
+    if (run !== cameraRun) return;
+    const F = Html5QrcodeSupportedFormats;
+    const mine = new Html5Qrcode("reader", { formatsToSupport: [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
+    let done = false;
+    scanner = mine;
+    await mine.start({ facingMode: "environment" }, { fps: 15, qrbox: (w, h) => ({ width: Math.max(50, Math.min(280, w * .82)), height: Math.max(50, Math.min(160, h * .58)) }) }, (text, result) => {
+      if (done || run !== cameraRun) return;
+      const code = result?.result?.format?.formatName === "UPC_E" ? expandUpcE(text) : text;
+      done = true;
+      navigator.vibrate?.(60);
+      stopCamera();
+      lookupBarcode(code);
+    });
+  } catch (_) {
+    if (run !== cameraRun) return;
+    stopCamera();
+    toast("Camera unavailable. Type the barcode number instead.");
+  }
+}
+async function stopCamera() {
+  cameraRun++;
+  const s = scanner;
+  scanner = null;
+  $("cam").hidden = true;
+  $("scanIdle").hidden = false;
+  if (s) {
+    try { await s.stop(); } catch (_) {}
+    try { s.clear(); } catch (_) {}
+  }
+}
+
+// ===== NAVIGATION AND RULES =====
+function switchMode(mode) {
+  document.body.dataset.mode = mode;
+  $("tabs").style.setProperty("--i", ["barcode", "photo", "paste"].indexOf(mode));
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.mode === mode));
+  ["barcode", "photo", "paste"].forEach(m => $(`panel-${m}`).hidden = m !== mode);
+  if (mode !== "barcode") stopCamera();
+  if (mode === "photo") ocrWorker("eng").catch(() => {});
+  scrollTo(0, 0);
+}
+function renderRules() {
+  const q = $("rulesSearch").value.trim().toLowerCase();
+  const extra = [
+    { code: "UK CoFID", name: `Bundled UK produce subset (${UK_PRODUCE_COFID_SUBSET.length} staples)`, status: "vegan", reason: UK_PRODUCE_COFID_SUBSET.map(x => x.name).join(" • ") },
+    { code: "UK Shops", name: `Built-in shop list, unverified (${UK_RETAIL_DATABASE.length} items)`, status: "vegan", reason: UK_RETAIL_DATABASE.map(x => x.name).join(" • ") },
+    { code: "Drinks", name: `Built-in drinks list (${BARNIVORE_DATABASE.length} entries)`, status: "vegan", reason: "Beers, ciders, wines and spirits, with notes on finings." },
+    { code: "PDO / DOP", name: `Protected cheeses (${PDO_ANIMAL_RENNET_CHEESES.length} names)`, status: "not_veg", reason: PDO_ANIMAL_RENNET_CHEESES.join(", ") }
+  ];
+  const items = [...extra, ...RULES_DATABASE].filter(i => !q || `${i.code} ${i.name} ${i.reason}`.toLowerCase().includes(q));
+  const label = { not_veg: "Not veggie", veg_not_vegan: "Veggie, not vegan", ambiguous: "Check the label", vegan: "Reference" };
+  $("rulesList").replaceChildren(...(items.length ? items.map(i =>
+    el("div", { className: `rule ${STATUS_CLASS[i.status]}` }, el("span", { className: "dot" }),
+      el("div", {}, el("b", { textContent: i.name }), el("p", { textContent: `${i.code}. ${label[i.status]}.` }), el("p", { textContent: i.reason })))
+  ) : [el("p", { className: "hint", textContent: "No rule matches that. Try an E-number or ingredient name." })]));
+}
+
+// ===== EVENTS =====
+$("scanBtn").onclick = startCamera;
+$("camClose").onclick = stopCamera;
+$("barcodeForm").onsubmit = e => {
+  e.preventDefault();
+  $("barcodeInput").blur();
+  const typed = $("barcodeInput").value.replace(/\D/g, "");
+  if (!typed) return;
+  lookupBarcode(typed);
+  if (/^(\d{12,13})$/.test(typed) && !validGtin(typed)) toast("Check that number: its last digit doesn't add up.");
+};
+$("searchForm").onsubmit = e => { e.preventDefault(); clearTimeout(instantTimer); const q = $("searchInput").value.trim(); if (q) runSearch(q); };
+$("searchInput").addEventListener("input", () => { clearTimeout(instantTimer); instantTimer = setTimeout(instantSearch, 140); $("clearSearch").hidden = !$("searchInput").value; });
+$("clearSearch").onclick = () => { $("searchInput").value = ""; instantSearch(); $("searchInput").focus({ preventScroll: true }); };
+$("sortSel").onchange = () => { view.sort = $("sortSel").value; paintResults(); };
+$("ukOnly").onclick = () => { view.uk = !view.uk; shownCount = PAGE; paintResults(); };
+renderSuggest();
+$("usdaKey").value = store.get("vb_usda_key", "");
+$("usdaKey").onchange = () => { store.set("vb_usda_key", $("usdaKey").value.trim()); searchCache.clear(); health.clear(); };
+for (const [id, key] of [["spoonKey", "vb_spoon_key"], ["edamamId", "vb_edamam_id"], ["edamamKey", "vb_edamam_key"]]) {
+  $(id).value = store.get(key, "");
+  $(id).onchange = () => { store.set(key, $(id).value.trim()); health.clear(); };
+}
+$("exportPackBtn").onclick = exportUserPack;
+$("importPackFile").onchange = () => {
+  const file = $("importPackFile").files[0];
+  $("importPackFile").value = "";
+  if (file) importUserPack(file);
+};
+$("testBtn").onclick = testDatabases;
+matchMedia("(orientation: landscape)").addEventListener("change", async () => {
+  if (!scanner) return;
+  await stopCamera();
+  startCamera();
+});
+$("pasteForm").onsubmit = e => {
+  e.preventDefault();
+  const text = $("pasteText").value.trim();
+  if (text) checkText($("pasteName").value.trim() || "Your ingredients", text, "Pasted text");
+};
+$("saveForm").onsubmit = e => {
+  e.preventDefault();
+  const text = $("saveText").value.trim();
+  if (!text || !current) return;
+  const { code } = current;
+  const name = current.records[0]?.name || (code ? `Product ${code}` : current.key);
+  if (code) {
+    const savedData = store.get("vb_custom_barcodes", {});
+    const saved = savedData && typeof savedData === "object" ? savedData : {};
+    saved[code] = { name, ingredients: text };
+    store.set("vb_custom_barcodes", saved);
+  }
+  $("saveForm").hidden = true;
+  checkText(name, text, "Your saved ingredients");
+};
+$("toPhoto").onclick = () => { closeSheets(); switchMode("photo"); };
+$("toSearch").onclick = () => {
+  const hint = current?.records?.find(r => r.name && !/^Product \d+$/.test(r.name))?.name || "";
+  closeSheets();
+  switchMode("paste");
+  $("searchInput").value = hint;
+  $("searchInput").focus({ preventScroll: true });
+};
+document.querySelectorAll(".file").forEach(input => {
+  if (input.id === "importPackFile") return;
+  input.onchange = () => {
+    const file = input.files[0];
+    input.value = "";
+    if (file) readPhoto(file);
+  };
+});
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => switchMode(b.dataset.mode));
+$("langBtn").onclick = () => { showOriginal = !showOriginal; renderIngredients(current.records, current.analysis.mergedFlags); };
+$("detailsToggle").onclick = () => setResultDetails($("detailsToggle").getAttribute("aria-expanded") !== "true");
+$("rulesBtn").onclick = () => { lastDialogTrigger = document.activeElement; renderRules(); $("rulesModal").hidden = false; $("rulesSearch").focus({ preventScroll: true }); };
+$("rulesSearch").oninput = renderRules;
+$("toastAction").onclick = () => { if (!toastActionHandler) return; const fn = toastActionHandler; hideToast(); fn(); };
+$("refreshBtn").onclick = () => { if (!current?.code) return; closeSheets(); lookupBarcode(current.code, true); };
+$("clearBtn").onclick = () => {
+  const backup = [...history_];
+  if (!backup.length) return;
+  history_ = [];
+  store.set(HISTORY_KEY, []);
+  renderHistory();
+  toast("Cleared recent checks", false, "Undo", () => { history_ = backup; store.set(HISTORY_KEY, history_); renderHistory(); });
+};
+document.querySelectorAll(".overlay").forEach(o => o.onclick = e => { if (e.target === o || e.target.closest(".close")) closeSheets(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeSheets(); return; }
+  const modal = !$("resultModal").hidden ? $("resultModal") : !$("rulesModal").hidden ? $("rulesModal") : null;
+  if (e.key === "Tab" && modal) {
+    const focusable = [...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(n => !n.hidden && n.getClientRects().length);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === modal.querySelector(".sheet"))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopCamera(); });
+window.addEventListener("pagehide", () => {
+  stopCamera();
+  for (const worker of Object.values(workers)) worker?.then(w => w.terminate?.()).catch(() => {});
+  if ($("ocrImg").dataset.objectUrl) URL.revokeObjectURL($("ocrImg").dataset.objectUrl);
+});
+addEventListener("load", () => setTimeout(() => loadScript(QR_LIB).catch(() => {}), 300));
+renderHistory();
+</script>
+</body>
+</html>
